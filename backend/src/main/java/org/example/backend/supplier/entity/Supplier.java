@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "suppliers",
+        schema = "suppliers",
         indexes = {
                 @Index(name = "idx_supplier_name", columnList = "supplier_name"),
                 @Index(name = "idx_supplier_phone", columnList = "phone_number"),

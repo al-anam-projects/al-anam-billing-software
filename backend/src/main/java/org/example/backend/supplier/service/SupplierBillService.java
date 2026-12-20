@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -57,12 +58,22 @@ public class SupplierBillService {
             );
         }
 
+        validatePaymentDate(
+                request.getPurchaseDate(),
+                request.getPaymentDate()
+        );
+
         SupplierBill bill = new SupplierBill();
 
         bill.setSupplier(supplier);
         bill.setSupplierInvoiceNumber(invoiceNumber);
         bill.setPurchaseDate(request.getPurchaseDate());
         bill.setTotalAmount(request.getTotalAmount());
+
+        // Payment details
+        bill.setPaymentDate(request.getPaymentDate());
+        bill.setTransactionType(request.getTransactionType());
+        bill.setTransactionReference(request.getTransactionReference());
 
         // Upload invoice if provided
         if (request.getBillFile() != null &&
@@ -150,10 +161,20 @@ public class SupplierBillService {
             );
         }
 
+        validatePaymentDate(
+                request.getPurchaseDate(),
+                request.getPaymentDate()
+        );
+
         bill.setSupplier(supplier);
         bill.setSupplierInvoiceNumber(invoiceNumber);
         bill.setPurchaseDate(request.getPurchaseDate());
         bill.setTotalAmount(request.getTotalAmount());
+
+        // Update payment details
+        bill.setPaymentDate(request.getPaymentDate());
+        bill.setTransactionType(request.getTransactionType());
+        bill.setTransactionReference(request.getTransactionReference());
 
         SupplierBill updatedBill =
                 supplierBillRepository.save(bill);
@@ -296,6 +317,19 @@ public class SupplierBillService {
     }
 
 
+    // VALIDATE PAYMENT DATE
+    private void validatePaymentDate(
+            LocalDate purchaseDate,
+            LocalDate paymentDate) {
+
+        if (paymentDate.isBefore(purchaseDate)) {
+            throw new RuntimeException(
+                    "Payment date cannot be before purchase date"
+            );
+        }
+    }
+
+
     // FIND BILL
     private SupplierBill getBill(Long id) {
 
@@ -339,7 +373,15 @@ public class SupplierBillService {
 
         response.setPurchaseDate(bill.getPurchaseDate());
         response.setTotalAmount(bill.getTotalAmount());
+
+        // Payment details
+        response.setPaymentDate(bill.getPaymentDate());
+        response.setTransactionType(bill.getTransactionType());
+        response.setTransactionReference(bill.getTransactionReference());
+
+        // Invoice attachment
         response.setBillImageUrl(bill.getBillImageUrl());
+
         response.setCreatedAt(bill.getCreatedAt());
         response.setUpdatedAt(bill.getUpdatedAt());
 

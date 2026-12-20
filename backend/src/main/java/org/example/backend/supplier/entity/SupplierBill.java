@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "supplier_bills",
+        schema = "suppliers",
         indexes = {
                 @Index(
                         name = "idx_supplier_bill_number",
@@ -72,11 +73,25 @@ public class SupplierBill {
     // Total purchase bill amount
     @Column(
             name = "total_amount",
+
             nullable = false,
             precision = 12,
             scale = 2
     )
     private BigDecimal totalAmount;
+
+    // Date on which the supplier was paid
+    @Column(name = "payment_date")
+    private LocalDate paymentDate;
+
+    // Payment transaction type
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transaction_type", length = 30)
+    private SupplierPaymentMethod transactionType;
+
+    // Optional transaction reference
+    @Column(name = "transaction_reference", length = 150)
+    private String transactionReference;
 
     // Cloudinary image/PDF URL
     @Column(

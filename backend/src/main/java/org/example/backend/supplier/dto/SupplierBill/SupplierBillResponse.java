@@ -6,6 +6,8 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+import org.example.backend.supplier.entity.SupplierPaymentMethod;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,8 +30,15 @@ public class SupplierBillResponse {
 
     private BigDecimal totalAmount;
 
-    private String billImageUrl;
+    // Payment details
+    private LocalDate paymentDate;
 
+    private SupplierPaymentMethod transactionType;
+
+    private String transactionReference;
+
+    // Supplier invoice attachment
+    private String billImageUrl;
 
     private LocalDateTime createdAt;
 
