@@ -8,6 +8,8 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -22,7 +24,7 @@ public class SupplierBillRequest {
     private Long supplierId;
 
     @NotBlank(message = "Supplier invoice number is required")
-    @Size(max = 100, message = "Invoice number cannot exceed 100 characters")
+    @Size(max = 100)
     private String supplierInvoiceNumber;
 
     @NotNull(message = "Purchase date is required")
@@ -30,7 +32,10 @@ public class SupplierBillRequest {
     private LocalDate purchaseDate;
 
     @NotNull(message = "Total amount is required")
-    @DecimalMin(value = "0.01", message = "Bill amount must be greater than zero")
-    @Digits(integer = 10, fraction = 2, message = "Invalid bill amount")
+    @DecimalMin(value = "0.01")
+    @Digits(integer = 10, fraction = 2)
     private BigDecimal totalAmount;
+
+    // Uploaded supplier invoice image or PDF
+    private MultipartFile billFile;
 }

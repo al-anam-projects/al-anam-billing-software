@@ -1,10 +1,15 @@
 
 package org.example.backend.supplier.service;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+
 import lombok.RequiredArgsConstructor;
 
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillRequest;
+import org.example.backend.supplier.dto.SupplierBill.SupplierBillUpdateRequest;
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillResponse;
+
 import org.example.backend.supplier.entity.Supplier;
 import org.example.backend.supplier.entity.SupplierBill;
 import org.example.backend.supplier.entity.SupplierStatus;
@@ -12,12 +17,13 @@ import org.example.backend.supplier.entity.SupplierStatus;
 import org.example.backend.supplier.repo.SupplierRepository;
 import org.example.backend.supplier.repo.SupplierBillRepository;
 
-
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +32,8 @@ public class SupplierBillService {
 
     private final SupplierBillRepository supplierBillRepository;
     private final SupplierRepository supplierRepository;
+    private final Cloudinary cloudinary;
+
 
     // CREATE SUPPLIER BILL
     public SupplierBillResponse createSupplierBill(
@@ -33,12 +41,14 @@ public class SupplierBillService {
 
         Supplier supplier = getActiveSupplier(request.getSupplierId());
 
-        // Check duplicate invoice number for this supplier
+        String invoiceNumber =
+                request.getSupplierInvoiceNumber().trim();
+
         boolean exists =
                 supplierBillRepository
                         .existsBySupplierIdAndSupplierInvoiceNumber(
                                 request.getSupplierId(),
-                                request.getSupplierInvoiceNumber().trim()
+                                invoiceNumber
                         );
 
         if (exists) {
@@ -50,17 +60,32 @@ public class SupplierBillService {
         SupplierBill bill = new SupplierBill();
 
         bill.setSupplier(supplier);
-        bill.setSupplierInvoiceNumber(
-                request.getSupplierInvoiceNumber().trim()
-        );
+        bill.setSupplierInvoiceNumber(invoiceNumber);
         bill.setPurchaseDate(request.getPurchaseDate());
         bill.setTotalAmount(request.getTotalAmount());
+
+        // Upload invoice if provided
+        if (request.getBillFile() != null &&
+                !request.getBillFile().isEmpty()) {
+
+            Map<String, Object> uploadResult =
+                    uploadToCloudinary(request.getBillFile());
+
+            bill.setBillImageUrl(
+                    (String) uploadResult.get("secure_url")
+            );
+
+            bill.setBillImagePublicId(
+                    (String) uploadResult.get("public_id")
+            );
+        }
 
         SupplierBill savedBill =
                 supplierBillRepository.save(bill);
 
         return mapToResponse(savedBill);
     }
+
 
     // GET ALL SUPPLIER BILLS
     @Transactional(readOnly = true)
@@ -72,18 +97,19 @@ public class SupplierBillService {
                 .toList();
     }
 
+
     // GET BILL BY ID
     @Transactional(readOnly = true)
     public SupplierBillResponse getSupplierBillById(Long id) {
 
-        SupplierBill bill = getBill(id);
-
-        return mapToResponse(bill);
+        return mapToResponse(getBill(id));
     }
+
 
     // GET BILLS BY SUPPLIER
     @Transactional(readOnly = true)
-    public List<SupplierBillResponse> getBillsBySupplier(Long supplierId) {
+    public List<SupplierBillResponse> getBillsBySupplier(
+            Long supplierId) {
 
         return supplierBillRepository.findBySupplierId(supplierId)
                 .stream()
@@ -91,37 +117,41 @@ public class SupplierBillService {
                 .toList();
     }
 
-    // UPDATE SUPPLIER BILL
+
+    // UPDATE SUPPLIER BILL DETAILS ONLY
+    // Existing image remains unchanged
     public SupplierBillResponse updateSupplierBill(
             Long id,
-            SupplierBillRequest request) {
+            SupplierBillUpdateRequest request) {
 
         SupplierBill bill = getBill(id);
 
-        Supplier supplier = getActiveSupplier(request.getSupplierId());
+        Supplier supplier =
+                getActiveSupplier(request.getSupplierId());
+
+        String invoiceNumber =
+                request.getSupplierInvoiceNumber().trim();
 
         boolean duplicate =
                 supplierBillRepository
                         .existsBySupplierIdAndSupplierInvoiceNumber(
                                 request.getSupplierId(),
-                                request.getSupplierInvoiceNumber().trim()
+                                invoiceNumber
                         );
 
-        // Allow the existing bill to retain its own invoice number
-        if (duplicate &&
-                (!bill.getSupplier().getId().equals(request.getSupplierId())
-                        || !bill.getSupplierInvoiceNumber().equalsIgnoreCase(
-                        request.getSupplierInvoiceNumber().trim()))) {
+        boolean sameExistingInvoice =
+                bill.getSupplier().getId().equals(request.getSupplierId())
+                        && bill.getSupplierInvoiceNumber()
+                        .equalsIgnoreCase(invoiceNumber);
 
+        if (duplicate && !sameExistingInvoice) {
             throw new RuntimeException(
                     "This invoice number already exists for this supplier"
             );
         }
 
         bill.setSupplier(supplier);
-        bill.setSupplierInvoiceNumber(
-                request.getSupplierInvoiceNumber().trim()
-        );
+        bill.setSupplierInvoiceNumber(invoiceNumber);
         bill.setPurchaseDate(request.getPurchaseDate());
         bill.setTotalAmount(request.getTotalAmount());
 
@@ -131,13 +161,140 @@ public class SupplierBillService {
         return mapToResponse(updatedBill);
     }
 
-    // DELETE SUPPLIER BILL
+
+    // UPLOAD OR REPLACE SUPPLIER BILL IMAGE / PDF
+    public SupplierBillResponse updateSupplierBillImage(
+            Long id,
+            MultipartFile billFile) {
+
+        SupplierBill bill = getBill(id);
+
+        if (billFile == null || billFile.isEmpty()) {
+            throw new RuntimeException(
+                    "Please select an image or PDF file"
+            );
+        }
+
+        // Upload new file first
+        Map<String, Object> uploadResult =
+                uploadToCloudinary(billFile);
+
+        String newUrl =
+                (String) uploadResult.get("secure_url");
+
+        String newPublicId =
+                (String) uploadResult.get("public_id");
+
+        String oldPublicId =
+                bill.getBillImagePublicId();
+
+        // Update bill with new file details
+        bill.setBillImageUrl(newUrl);
+        bill.setBillImagePublicId(newPublicId);
+
+        SupplierBill updatedBill =
+                supplierBillRepository.save(bill);
+
+        // Delete old file after saving new file
+        if (oldPublicId != null && !oldPublicId.isBlank()) {
+            deleteFromCloudinary(oldPublicId);
+        }
+
+        return mapToResponse(updatedBill);
+    }
+
+
+    // DELETE ENTIRE SUPPLIER BILL
     public void deleteSupplierBill(Long id) {
 
         SupplierBill bill = getBill(id);
 
+        String publicId =
+                bill.getBillImagePublicId();
+
+        // Delete database record
         supplierBillRepository.delete(bill);
+
+        // Delete associated Cloudinary file
+        if (publicId != null && !publicId.isBlank()) {
+            deleteFromCloudinary(publicId);
+        }
     }
+
+
+    // UPLOAD FILE TO CLOUDINARY
+    private Map<String, Object> uploadToCloudinary(
+            MultipartFile file) {
+
+        try {
+
+            validateFile(file);
+
+            return cloudinary.uploader().upload(
+                    file.getBytes(),
+                    ObjectUtils.asMap(
+                            "folder", "alanam-vylux/supplier-bills",
+                            "resource_type", "auto"
+                    )
+            );
+
+        } catch (IOException e) {
+
+            throw new RuntimeException(
+                    "Unable to upload supplier invoice",
+                    e
+            );
+        }
+    }
+
+
+    // DELETE FILE FROM CLOUDINARY
+    private void deleteFromCloudinary(String publicId) {
+
+        try {
+
+            cloudinary.uploader().destroy(
+                    publicId,
+                    ObjectUtils.asMap(
+                            "resource_type", "image"
+                    )
+            );
+
+        } catch (Exception e) {
+
+            throw new RuntimeException(
+                    "Unable to delete supplier invoice from Cloudinary",
+                    e
+            );
+        }
+    }
+
+
+    // VALIDATE FILE
+    private void validateFile(MultipartFile file) {
+
+        String contentType = file.getContentType();
+
+        if (contentType == null ||
+                !(contentType.equalsIgnoreCase("image/jpeg")
+                        || contentType.equalsIgnoreCase("image/png")
+                        || contentType.equalsIgnoreCase("image/webp")
+                        || contentType.equalsIgnoreCase("application/pdf"))) {
+
+            throw new RuntimeException(
+                    "Only JPG, PNG, WEBP and PDF files are allowed"
+            );
+        }
+
+        // Maximum 10 MB
+        if (file.getSize() > 10 * 1024 * 1024) {
+
+            throw new RuntimeException(
+                    "File size cannot exceed 10 MB"
+            );
+        }
+    }
+
 
     // FIND BILL
     private SupplierBill getBill(Long id) {
@@ -149,6 +306,7 @@ public class SupplierBillService {
                         )
                 );
     }
+
 
     // FIND ACTIVE SUPPLIER
     private Supplier getActiveSupplier(Long supplierId) {
@@ -165,6 +323,7 @@ public class SupplierBillService {
         return supplier;
     }
 
+
     // MAP ENTITY TO RESPONSE DTO
     private SupplierBillResponse mapToResponse(SupplierBill bill) {
 
@@ -173,15 +332,18 @@ public class SupplierBillService {
         response.setId(bill.getId());
         response.setSupplierId(bill.getSupplier().getId());
         response.setSupplierName(bill.getSupplier().getSupplierName());
+
         response.setSupplierInvoiceNumber(
                 bill.getSupplierInvoiceNumber()
         );
+
         response.setPurchaseDate(bill.getPurchaseDate());
         response.setTotalAmount(bill.getTotalAmount());
         response.setBillImageUrl(bill.getBillImageUrl());
-        response.setBillImagePublicId(bill.getBillImagePublicId());
         response.setCreatedAt(bill.getCreatedAt());
         response.setUpdatedAt(bill.getUpdatedAt());
+
+        // Do not expose Cloudinary public ID
 
         return response;
     }

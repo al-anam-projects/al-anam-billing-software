@@ -30,7 +30,6 @@ public class SupplierBillResponse {
 
     private String billImageUrl;
 
-    private String billImagePublicId;
 
     private LocalDateTime createdAt;
 

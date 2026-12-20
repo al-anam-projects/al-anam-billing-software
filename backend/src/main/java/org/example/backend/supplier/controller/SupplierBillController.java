@@ -2,31 +2,34 @@
 package org.example.backend.supplier.controller;
 
 import jakarta.validation.Valid;
-
 import lombok.RequiredArgsConstructor;
 
-
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillRequest;
+import org.example.backend.supplier.dto.SupplierBill.SupplierBillUpdateRequest;
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillResponse;
 import org.example.backend.supplier.service.SupplierBillService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/supplier-bills")
 @RequiredArgsConstructor
+@Validated
 public class SupplierBillController {
 
     private final SupplierBillService supplierBillService;
 
+
     // CREATE SUPPLIER BILL
-    @PostMapping
+    @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<SupplierBillResponse> createSupplierBill(
-            @Valid @RequestBody SupplierBillRequest request) {
+            @Valid @ModelAttribute SupplierBillRequest request) {
 
         SupplierBillResponse response =
                 supplierBillService.createSupplierBill(request);
@@ -36,6 +39,7 @@ public class SupplierBillController {
                 .body(response);
     }
 
+
     // GET ALL SUPPLIER BILLS
     @GetMapping
     public ResponseEntity<List<SupplierBillResponse>> getAllSupplierBills() {
@@ -44,6 +48,7 @@ public class SupplierBillController {
                 supplierBillService.getAllSupplierBills()
         );
     }
+
 
     // GET SUPPLIER BILL BY ID
     @GetMapping("/{id}")
@@ -55,6 +60,7 @@ public class SupplierBillController {
         );
     }
 
+
     // GET BILLS BY SUPPLIER ID
     @GetMapping("/supplier/{supplierId}")
     public ResponseEntity<List<SupplierBillResponse>> getBillsBySupplier(
@@ -65,18 +71,41 @@ public class SupplierBillController {
         );
     }
 
-    // UPDATE SUPPLIER BILL
+
+    // UPDATE BILL DETAILS ONLY
+    // Existing image remains unchanged
     @PutMapping("/{id}")
     public ResponseEntity<SupplierBillResponse> updateSupplierBill(
             @PathVariable Long id,
-            @Valid @RequestBody SupplierBillRequest request) {
+            @Valid @RequestBody SupplierBillUpdateRequest request) {
 
-        return ResponseEntity.ok(
-                supplierBillService.updateSupplierBill(id, request)
-        );
+        SupplierBillResponse response =
+                supplierBillService.updateSupplierBill(id, request);
+
+        return ResponseEntity.ok(response);
     }
 
-    // DELETE SUPPLIER BILL
+
+    // UPLOAD OR REPLACE BILL IMAGE / PDF
+    @PatchMapping(
+            value = "/{id}/image",
+            consumes = "multipart/form-data"
+    )
+    public ResponseEntity<SupplierBillResponse> updateSupplierBillImage(
+            @PathVariable Long id,
+            @RequestParam("billFile") MultipartFile billFile) {
+
+        SupplierBillResponse response =
+                supplierBillService.updateSupplierBillImage(
+                        id,
+                        billFile
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    // DELETE ENTIRE SUPPLIER BILL
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSupplierBill(
             @PathVariable Long id) {
