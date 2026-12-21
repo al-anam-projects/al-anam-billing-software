@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "customers",
+
         indexes = {
                 @Index(name = "idx_customer_shop_name", columnList = "shop_name"),
                 @Index(name = "idx_customer_phone", columnList = "phone_number"),
