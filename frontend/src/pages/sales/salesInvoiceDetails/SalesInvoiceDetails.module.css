@@ -1,4 +1,8 @@
 
+/* ==================================================
+   MAIN PAGE
+================================================== */
+
 .page {
     min-height: 100%;
     padding: 26px;
@@ -93,7 +97,9 @@
     background: #ffedd5;
 }
 
-/* COMMON CARD */
+/* ==================================================
+   COMMON CARD
+================================================== */
 
 .card {
     margin-bottom: 20px;
@@ -104,7 +110,9 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
 }
 
-/* PAYMENT FORM */
+/* ==================================================
+   PAYMENT FORM
+================================================== */
 
 .paymentForm {
     border-color: #dbeafe;
@@ -200,17 +208,24 @@
     min-width: 120px;
 }
 
-/* A4 INVOICE DOCUMENT */
+/* ==================================================
+   A4 INVOICE DOCUMENT
+================================================== */
 
 .invoiceDocument {
     width: 100%;
     min-height: 297mm;
-    padding: 24px;
+    padding: 28px;
     background: #fff;
-    border: 1px solid #e8edf4;
-    border-radius: 11px;
+    color: #111827;
+
+    /* Dark complete invoice border */
+    border: 2px solid #1f2937;
+    border-radius: 3px;
+
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
     box-sizing: border-box;
+
     display: flex;
     flex-direction: column;
 }
@@ -224,7 +239,7 @@
 .invoiceLabel {
     display: inline-block;
     margin-bottom: 7px;
-    color: #2563eb;
+    color: #1f2937;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -232,13 +247,13 @@
 
 .invoiceTop h2 {
     margin: 0 0 7px;
-    color: #0f172a;
+    color: #111827;
     font-size: 20px;
 }
 
 .invoiceTop p {
     margin: 4px 0;
-    color: #64748b;
+    color: #1f2937;
     font-size: 10.5px;
     line-height: 1.45;
 }
@@ -250,16 +265,17 @@
 
 .invoiceMeta h3 {
     margin: 0 0 9px;
-    color: #0f172a;
+    color: #111827;
     font-size: 16px;
 }
 
 .invoiceMeta p {
     margin: 6px 0;
+    color: #1f2937;
 }
 
 .invoiceMeta strong {
-    color: #334155;
+    color: #111827;
 }
 
 .businessDetails {
@@ -267,13 +283,15 @@
 }
 
 .divider {
-    height: 1px;
+    height: 0;
     margin: 18px 0;
-    background: #e2e8f0;
+    border-top: 1.5px solid #1f2937;
     flex-shrink: 0;
 }
 
-/* CUSTOMER DETAILS */
+/* ==================================================
+   CUSTOMER DETAILS
+================================================== */
 
 .customerSection {
     display: grid;
@@ -285,7 +303,7 @@
 .customerSection h3,
 .notes h3 {
     margin: 0 0 8px;
-    color: #64748b;
+    color: #1f2937;
     font-size: 10px;
     font-weight: 750;
     letter-spacing: 0.6px;
@@ -293,18 +311,20 @@
 }
 
 .customerSection strong {
-    color: #0f172a;
+    color: #111827;
     font-size: 11px;
 }
 
 .customerSection p {
     margin: 4px 0;
-    color: #64748b;
+    color: #374151;
     font-size: 10px;
     line-height: 1.4;
 }
 
-/* PRODUCT TABLE */
+/* ==================================================
+   PRODUCT TABLE
+================================================== */
 
 .productSection {
     margin-top: 9px;
@@ -325,10 +345,9 @@
 .productTable th,
 .historyTable th {
     padding: 9px 8px;
-    color: #64748b;
-    background: #f8fafc;
-    border-top: 1px solid #e8edf4;
-    border-bottom: 1px solid #e8edf4;
+    color: #111827;
+    background: #f1f1f1;
+    border: 1px solid #374151;
     text-align: left;
     font-size: 9px;
     font-weight: 750;
@@ -338,21 +357,21 @@
 .productTable td,
 .historyTable td {
     padding: 9px 8px;
-    color: #475569;
-    border-bottom: 1px solid #edf1f5;
+    color: #1f2937;
+    border: 1px solid #4b5563;
     font-size: 10px;
 }
 
 .productTable td strong {
     display: block;
-    color: #334155;
+    color: #111827;
     font-size: 10px;
 }
 
 .productTable td small {
     display: block;
     margin-top: 3px;
-    color: #94a3b8;
+    color: #374151;
     font-size: 9px;
 }
 
@@ -362,11 +381,13 @@
 
 .emptyRow {
     padding: 20px !important;
-    color: #94a3b8 !important;
+    color: #374151 !important;
     text-align: center;
 }
 
-/* NOTES AND TOTALS */
+/* ==================================================
+   NOTES AND TOTALS
+================================================== */
 
 .totalsSection {
     display: grid;
@@ -382,7 +403,7 @@
 
 .notes p {
     max-width: 400px;
-    color: #64748b;
+    color: #374151;
     font-size: 10px;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -406,12 +427,12 @@
 }
 
 .totals span {
-    color: #64748b;
+    color: #1f2937;
     font-size: 10px;
 }
 
 .totals strong {
-    color: #334155;
+    color: #111827;
     font-size: 10px;
     text-align: right;
 }
@@ -419,35 +440,39 @@
 .grandTotal {
     margin: 4px 0;
     padding: 11px;
-    background: #eff6ff;
-    border-radius: 7px;
+    background: #e5e7eb;
+    border: 1px solid #374151;
+    border-radius: 3px;
 }
 
 .grandTotal span,
 .grandTotal strong {
-    color: #1d4ed8;
+    color: #111827;
     font-size: 13px;
     font-weight: 750;
 }
 
 .balance {
     padding-top: 9px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #374151;
 }
 
 .balance strong {
-    color: #ea580c;
+    color: #111827;
     font-size: 12px;
 }
 
-/* AUTHORIZED SIGNATURE */
+/* ==================================================
+   AUTHORIZED SIGNATURE
+================================================== */
 
 .signatureSection {
     display: flex;
     justify-content: flex-end;
-    margin-top: 65px;
+    margin-top: 125px;
     padding-top: 0;
     flex-shrink: 0;
+
     break-inside: avoid;
     page-break-inside: avoid;
 }
@@ -457,24 +482,28 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
+
     width: 300px;
     min-height: 65px;
-    border-top: 1px solid #cbd5e1;
+
+    border-top: 1.5px solid #1f2937;
     text-align: center;
 }
 
 .signatureSection p {
     margin: 7px 0 0;
-    color: #64748b;
+    color: #1f2937;
     font-size: 9px;
 }
 
 .signatureSection strong {
-    color: #334155;
+    color: #111827;
     font-size: 10px;
 }
 
-/* STATUS */
+/* ==================================================
+   STATUS
+================================================== */
 
 .status {
     display: inline-flex;
@@ -486,26 +515,28 @@
 }
 
 .success {
-    color: #15803d;
-    background: #dcfce7;
+    color: #111827;
+    background: #e5e7eb;
 }
 
 .warning {
-    color: #a16207;
-    background: #fef9c3;
+    color: #111827;
+    background: #e5e7eb;
 }
 
 .danger {
-    color: #b91c1c;
-    background: #fee2e2;
+    color: #111827;
+    background: #e5e7eb;
 }
 
 .neutral {
-    color: #475569;
-    background: #f1f5f9;
+    color: #111827;
+    background: #e5e7eb;
 }
 
-/* PAYMENT AND RETURN HISTORY */
+/* ==================================================
+   PAYMENT AND RETURN HISTORY
+================================================== */
 
 .historyCard {
     margin-top: 20px;
@@ -517,14 +548,16 @@
 
 .emptyState {
     padding: 22px;
-    color: #94a3b8;
-    background: #f8fafc;
+    color: #374151;
+    background: #f1f1f1;
     border-radius: 7px;
     text-align: center;
     font-size: 11px;
 }
 
-/* ERROR */
+/* ==================================================
+   ERROR
+================================================== */
 
 .errorBanner {
     display: flex;
@@ -547,7 +580,9 @@
     cursor: pointer;
 }
 
-/* LOADING */
+/* ==================================================
+   LOADING
+================================================== */
 
 .loadingPage {
     display: flex;
@@ -575,7 +610,9 @@
     }
 }
 
-/* NOT FOUND */
+/* ==================================================
+   NOT FOUND
+================================================== */
 
 .errorCard {
     max-width: 450px;
@@ -607,7 +644,9 @@
     cursor: pointer;
 }
 
-/* TABLET */
+/* ==================================================
+   TABLET
+================================================== */
 
 @media (max-width: 900px) {
     .header {
@@ -627,7 +666,9 @@
     }
 }
 
-/* MOBILE */
+/* ==================================================
+   MOBILE
+================================================== */
 
 @media (max-width: 600px) {
     .page {
@@ -691,7 +732,7 @@
     }
 
     .signatureSection {
-        margin-top: 45px;
+        margin-top: 65px;
     }
 
     .authorizedSignature {
@@ -707,9 +748,12 @@
     }
 }
 
-/* PRINT - A4 INVOICE ONLY */
+/* ==================================================
+   PRINT - A4 INVOICE
+================================================== */
 
 @media print {
+
     @page {
         size: A4 portrait;
         margin: 8mm;
@@ -721,8 +765,9 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #fff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     :global(body *) {
@@ -732,23 +777,34 @@
     .invoiceDocument,
     .invoiceDocument * {
         visibility: visible !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     .invoiceDocument {
         position: relative !important;
         left: auto !important;
         top: auto !important;
+
         width: 100% !important;
-        min-height: 0 !important;
+        min-height: 280mm !important;
+
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 8mm !important;
+
         background: #fff !important;
-        border: none !important;
+
+        /* Dark full invoice border */
+        border: 2px solid #111827 !important;
         border-radius: 0 !important;
+
         box-shadow: none !important;
         overflow: visible !important;
+
         display: flex !important;
         flex-direction: column !important;
+        box-sizing: border-box !important;
     }
 
     .noPrint {
@@ -757,11 +813,34 @@
     }
 
     .divider {
-        margin: 14px 0;
+        margin: 14px 0 !important;
+        border-top: 1.5px solid #111827 !important;
+        background: none !important;
     }
 
     .invoiceTop {
         gap: 15px;
+    }
+
+    .invoiceLabel {
+        color: #111827 !important;
+    }
+
+    .invoiceTop h2,
+    .invoiceTop h3,
+    .invoiceMeta h3,
+    .invoiceMeta strong,
+    .customerSection strong,
+    .signatureSection strong {
+        color: #111827 !important;
+    }
+
+    .invoiceTop p,
+    .invoiceMeta p,
+    .customerSection p,
+    .notes p,
+    .signatureSection p {
+        color: #1f2937 !important;
     }
 
     .customerSection {
@@ -804,16 +883,24 @@
 
     .productTable th,
     .productTable td {
-        padding: 6px 5px;
-        font-size: 8.5px;
+        padding: 6px 5px !important;
+        font-size: 8.5px !important;
+        color: #111827 !important;
+        border: 1px solid #374151 !important;
+    }
+
+    .productTable th {
+        background: #e5e7eb !important;
     }
 
     .productTable td strong {
         font-size: 9px;
+        color: #111827 !important;
     }
 
     .productTable td small {
         font-size: 8px;
+        color: #374151 !important;
     }
 
     .totalsSection {
@@ -829,23 +916,32 @@
 
     .totals span,
     .totals strong {
-        font-size: 9px;
+        font-size: 9px !important;
+        color: #111827 !important;
     }
 
     .grandTotal {
         padding: 9px;
+        background: #e5e7eb !important;
+        border: 1px solid #111827 !important;
     }
 
     .grandTotal span,
     .grandTotal strong {
-        font-size: 12px;
+        font-size: 12px !important;
+        color: #111827 !important;
     }
 
-    /* SIGNATURE */
+    .balance {
+        border-top: 1px solid #111827 !important;
+    }
+
+    /* SIGNATURE - EXTRA SPACE */
 
     .signatureSection {
-        margin-top: 65px !important;
+        margin-top: 125px !important;
         padding-top: 0 !important;
+
         break-inside: avoid !important;
         page-break-inside: avoid !important;
     }
@@ -853,11 +949,21 @@
     .authorizedSignature {
         width: 300px !important;
         min-height: 65px !important;
+
+        border-top: 1.5px solid #111827 !important;
+    }
+
+    .signatureSection p {
+        color: #1f2937 !important;
+    }
+
+    .signatureSection strong {
+        color: #111827 !important;
     }
 
     .status,
     .grandTotal {
-        print-color-adjust: exact;
-        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
     }
 }
