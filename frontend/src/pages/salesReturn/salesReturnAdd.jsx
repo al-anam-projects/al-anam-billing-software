@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { getAllSalesInvoices } from "../../services/salesInvoiceService";
 import { createSalesReturn } from "../../services/salesReturnService";
 
-import styles from "./SalesReturnAdd.module.css";
+import styles from "./salesReturnAdd.module.css";
 
 const money = (value) =>
     Number(value || 0).toLocaleString("en-IN", {
