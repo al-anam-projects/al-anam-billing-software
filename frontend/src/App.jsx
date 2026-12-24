@@ -58,7 +58,7 @@ import SalesReturnDetails from "./pages/salesReturn/salesReturnDetails";
 import SalesReports from "./pages/report/salesReport/salesReport";
 
 // Purchase Reports
-import PurchaseReports from "./pages/report/purchaseReport/purchaseReport";
+import PurchaseReports from "./pages/report/purchasereport/purchaseReport";
 
 // Payment Reports
 import PaymentReports from "./pages/report/paymentreport/paymentReport";
