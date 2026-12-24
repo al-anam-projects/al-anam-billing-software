@@ -5,7 +5,6 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
     devtools: {
-        // Enable DevTools only during development
         apply: "serve",
     },
 
@@ -21,32 +20,34 @@ export default defineConfig({
             ],
 
             manifest: {
+                id: "/",
                 name: "VYLUX Billing",
                 short_name: "VYLUX",
-                description: "VYLUX Business Billing and Management",
 
-                theme_color: "#ffffff",
-                background_color: "#ffffff",
+                description:
+                    "VYLUX Business Billing and Management",
+
+                start_url: "/",
+                scope: "/",
 
                 display: "standalone",
                 orientation: "any",
+
+                theme_color: "#ffffff",
+                background_color: "#ffffff",
 
                 icons: [
                     {
                         src: "/pwa-192x192.png",
                         sizes: "192x192",
                         type: "image/png",
+                        purpose: "any",
                     },
                     {
                         src: "/pwa-512x512.png",
                         sizes: "512x512",
                         type: "image/png",
-                    },
-                    {
-                        src: "/pwa-512x512.png",
-                        sizes: "512x512",
-                        type: "image/png",
-                        purpose: "any maskable",
+                        purpose: "any",
                     },
                 ],
             },
