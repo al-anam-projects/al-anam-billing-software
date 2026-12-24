@@ -14,6 +14,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(
@@ -64,25 +66,54 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // Your buying price
+    // Buying price
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal purchasePrice;
 
-    // Wholesale customer price
+    // Wholesale selling price
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal wholesalePrice;
 
-    // Actual retail selling price
+    // Retail selling price
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal retailPrice;
 
-    // Maximum retail / original display price
+    // Maximum retail price
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal mrp;
+
+    // Main product image
+    @Column(name = "main_image_url", length = 1000)
+    private String mainImageUrl;
+
+    @Column(name = "main_image_public_id", length = 255)
+    private String mainImagePublicId;
+
+    // Sub image 1
+    @Column(name = "sub_image_1_url", length = 1000)
+    private String subImage1Url;
+
+    @Column(name = "sub_image_1_public_id", length = 255)
+    private String subImage1PublicId;
+
+    // Sub image 2
+    @Column(name = "sub_image_2_url", length = 1000)
+    private String subImage2Url;
+
+    @Column(name = "sub_image_2_public_id", length = 255)
+    private String subImage2PublicId;
 
     // Active / inactive
     @Column(nullable = false)
     private Boolean status = true;
+
+    // Dynamic product specifications
+    @OneToMany(
+            mappedBy = "product",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<ProductSpecification> specifications = new ArrayList<>();
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

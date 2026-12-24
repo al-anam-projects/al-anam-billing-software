@@ -1,3 +1,4 @@
+
 package org.example.backend.customer.dto;
 
 import lombok.Getter;
@@ -38,7 +39,10 @@ public class CustomerResponse {
 
     private String pincode;
 
+    // GST DETAILS
     private String gstNumber;
+
+    private String gstStateCode;
 
     private CustomerStatus status;
 

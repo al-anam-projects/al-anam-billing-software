@@ -1,3 +1,4 @@
+
 package org.example.backend.category.dto;
 
 import lombok.Getter;
@@ -20,6 +21,10 @@ public class CategoryResponse {
     private String slug;
 
     private String description;
+
+    private String imageUrl;
+
+    private String imagePublicId;
 
     private Boolean status;
 

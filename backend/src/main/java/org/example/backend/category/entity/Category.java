@@ -1,3 +1,4 @@
+
 package org.example.backend.category.entity;
 
 import jakarta.persistence.*;
@@ -55,14 +56,28 @@ public class Category {
     )
     private String slug;
 
+    // Category Image
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
+
+    @Column(name = "image_public_id", length = 255)
+    private String imagePublicId;
+
     @Column(nullable = false)
     private Boolean status = true;
 
     @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
+    @Column(
+            name = "updated_at",
+            nullable = false
+    )
     private LocalDateTime updatedAt;
 }

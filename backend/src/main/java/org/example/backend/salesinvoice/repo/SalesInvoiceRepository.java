@@ -3,7 +3,12 @@ package org.example.backend.salesinvoice.repo;
 
 import org.example.backend.salesinvoice.entity.SalesInvoice;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -11,36 +16,70 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SalesInvoiceRepository extends JpaRepository<SalesInvoice, Long> {
+public interface SalesInvoiceRepository
+        extends JpaRepository<SalesInvoice, Long> {
 
-    // Find invoice using its unique invoice number
+    // ==========================================
+    // FIND BY INVOICE NUMBER
+    // ==========================================
+
     Optional<SalesInvoice> findByInvoiceNumber(String invoiceNumber);
 
-
-    // Check whether invoice number already exists
     boolean existsByInvoiceNumber(String invoiceNumber);
 
 
-    // Get all invoices belonging to a customer
-    List<SalesInvoice> findByCustomerIdOrderByInvoiceDateDesc(Long customerId);
+    // ==========================================
+    // FIND LATEST INVOICE NUMBER BY PREFIX
+    // Used for sequential invoice numbering
+    // Example: VLX/2026/SA/00001
+    // ==========================================
+
+    Optional<SalesInvoice> findTopByInvoiceNumberStartingWithOrderByInvoiceNumberDesc(
+            String prefix
+    );
 
 
-    // Get invoices by invoice status
-    List<SalesInvoice> findByInvoiceStatusOrderByInvoiceDateDesc(String invoiceStatus);
+    // ==========================================
+    // FIND BY CUSTOMER
+    // ==========================================
+
+    List<SalesInvoice> findByCustomerIdOrderByInvoiceDateDesc(
+            Long customerId
+    );
 
 
-    // Get invoices by payment status
-    List<SalesInvoice> findByPaymentStatusOrderByInvoiceDateDesc(String paymentStatus);
+    // ==========================================
+    // FIND BY INVOICE STATUS
+    // ==========================================
+
+    List<SalesInvoice> findByInvoiceStatusOrderByInvoiceDateDesc(
+            String invoiceStatus
+    );
 
 
-    // Get invoices within a date range
+    // ==========================================
+    // FIND BY PAYMENT STATUS
+    // ==========================================
+
+    List<SalesInvoice> findByPaymentStatusOrderByInvoiceDateDesc(
+            String paymentStatus
+    );
+
+
+    // ==========================================
+    // FIND BY DATE RANGE
+    // ==========================================
+
     List<SalesInvoice> findByInvoiceDateBetweenOrderByInvoiceDateDesc(
             LocalDate startDate,
             LocalDate endDate
     );
 
 
-    // Get invoices for a customer within a date range
+    // ==========================================
+    // FIND BY CUSTOMER AND DATE RANGE
+    // ==========================================
+
     List<SalesInvoice> findByCustomerIdAndInvoiceDateBetweenOrderByInvoiceDateDesc(
             Long customerId,
             LocalDate startDate,
@@ -48,6 +87,56 @@ public interface SalesInvoiceRepository extends JpaRepository<SalesInvoice, Long
     );
 
 
-    // Get invoices belonging to a business settings profile
-    List<SalesInvoice> findByBusinessSettingsIdOrderByInvoiceDateDesc(Long businessSettingsId);
+    // ==========================================
+    // FIND BY BUSINESS SETTINGS
+    // ==========================================
+
+    List<SalesInvoice> findByBusinessSettingsIdOrderByInvoiceDateDesc(
+            Long businessSettingsId
+    );
+
+
+    // ==========================================
+    // FIND BY INVOICE AND PAYMENT STATUS
+    // ==========================================
+
+    List<SalesInvoice> findByInvoiceStatusAndPaymentStatusOrderByInvoiceDateDesc(
+            String invoiceStatus,
+            String paymentStatus
+    );
+
+
+    // ==========================================
+    // FIND BY ID AND CUSTOMER
+    // ==========================================
+
+    Optional<SalesInvoice> findByIdAndCustomerId(
+            Long id,
+            Long customerId
+    );
+
+
+    // ==========================================
+    // LOCK INVOICE BY ID
+    // Used during customer payments
+    // ==========================================
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT si FROM SalesInvoice si WHERE si.id = :invoiceId")
+    Optional<SalesInvoice> findByIdForUpdate(
+            @Param("invoiceId") Long invoiceId
+    );
+
+
+    // ==========================================
+    // LOCK INVOICE BY INVOICE NUMBER
+    // Used during sales returns
+    // ==========================================
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT si FROM SalesInvoice si WHERE si.invoiceNumber = :invoiceNumber")
+    Optional<SalesInvoice> findByInvoiceNumberForUpdate(
+            @Param("invoiceNumber") String invoiceNumber
+    );
+
 }

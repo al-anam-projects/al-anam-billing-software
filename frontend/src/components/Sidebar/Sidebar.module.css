@@ -1,0 +1,891 @@
+
+/* =========================================
+   VYLUX BILLING
+   PREMIUM DARK FLOATING SIDEBAR
+   NAVY + EMERALD GREEN
+========================================= */
+
+.sidebar {
+    --bg: #101827;
+    --bg-deep: #0b1220;
+    --bg-card: #172438;
+    --bg-hover: #1d3046;
+
+    --green: #22c55e;
+    --green-light: #4ade80;
+    --green-dark: #15803d;
+    --green-soft: rgba(34, 197, 94, 0.12);
+
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 265px;
+
+    background: linear-gradient(
+        180deg,
+        #131f31 0%,
+        #0f1a2a 100%
+    );
+
+    color: var(--text);
+
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: 19px;
+
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.25),
+        0 2px 8px rgba(0, 0, 0, 0.12);
+
+    overflow: hidden;
+    box-sizing: border-box;
+
+    transition: transform 0.3s ease;
+}
+
+/* =========================================
+   BRAND SECTION
+========================================= */
+
+.brandSection {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 84px;
+    padding: 0 19px;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+
+    flex-shrink: 0;
+}
+
+.brandLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
+    border-radius: 13px;
+
+    background: linear-gradient(
+        145deg,
+        #22c55e,
+        #15803d
+    );
+
+    color: #ffffff;
+
+    font-size: 24px;
+    font-weight: 850;
+
+    box-shadow:
+        0 5px 18px rgba(34, 197, 94, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.brandText {
+    flex: 1;
+    min-width: 0;
+}
+
+.brandText h2 {
+    margin: 0;
+
+    color: #f8fafc;
+
+    font-size: 19px;
+    font-weight: 850;
+    letter-spacing: -0.5px;
+}
+
+.brandText h2 span {
+    color: #4ade80;
+}
+
+.brandText p {
+    margin: 5px 0 0;
+
+    color: #71849b;
+
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1.15px;
+}
+
+.closeButton {
+    display: none;
+}
+
+/* =========================================
+   WORKSPACE
+========================================= */
+
+.workspace {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 17px 17px 10px;
+    padding: 10px 12px;
+
+    border: 1px solid rgba(148, 163, 184, 0.09);
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    color: #9aadc2;
+
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.workspaceDot {
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.navigation {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 0 12px 15px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #34465c transparent;
+}
+
+.navigation::-webkit-scrollbar {
+    width: 4px;
+}
+
+.navigation::-webkit-scrollbar-thumb {
+    background: #34465c;
+    border-radius: 10px;
+}
+
+.navigation::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =========================================
+   SECTION LABEL
+========================================= */
+
+.sectionLabel {
+    margin: 13px 10px 9px;
+
+    color: #647b93;
+
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.3px;
+}
+
+/* =========================================
+   ADMIN SECTION
+========================================= */
+
+.adminSection {
+    margin-bottom: 13px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.11);
+}
+
+/* =========================================
+   MENU GROUP
+========================================= */
+
+.menuGroup {
+    margin-bottom: 4px;
+}
+
+/* =========================================
+   COMMON MENU ITEM
+========================================= */
+
+.menuItem {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 45px;
+
+    margin-bottom: 4px;
+    padding: 0 12px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: transparent;
+    color: #a7b6c8;
+
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 580;
+
+    text-decoration: none;
+    text-align: left;
+
+    cursor: pointer;
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.menuItem svg {
+    flex-shrink: 0;
+
+    color: #8498ae;
+
+    stroke-width: 1.9;
+
+    transition: color 0.2s ease;
+}
+
+.menuItem span {
+    flex: 1;
+}
+
+.menuItem:hover {
+    background: rgba(255, 255, 255, 0.055);
+
+    color: #ffffff;
+
+    border-color: rgba(148, 163, 184, 0.08);
+}
+
+.menuItem:hover svg {
+    color: #4ade80;
+}
+
+/* =========================================
+   ACTIVE DIRECT MENU
+========================================= */
+
+.menuItem.active {
+    background: linear-gradient(
+        100deg,
+        rgba(34, 197, 94, 0.18),
+        rgba(34, 197, 94, 0.08)
+    );
+
+    border-color: rgba(74, 222, 128, 0.18);
+
+    color: #86efac;
+
+    font-weight: 750;
+
+    box-shadow: inset 0 0 15px rgba(34, 197, 94, 0.025);
+}
+
+.menuItem.active::before {
+    content: "";
+
+    position: absolute;
+
+    top: 8px;
+    bottom: 8px;
+    left: -1px;
+
+    width: 3px;
+
+    border-radius: 0 5px 5px 0;
+
+    background: #4ade80;
+
+    box-shadow: 0 0 9px rgba(74, 222, 128, 0.45);
+}
+
+.menuItem.active svg {
+    color: #4ade80;
+}
+
+/* =========================================
+   PARENT MENU
+========================================= */
+
+.parentButton {
+    outline: none;
+}
+
+.parentButton.expanded,
+.parentButton.parentActive {
+    background: rgba(255, 255, 255, 0.055);
+
+    border-color: rgba(148, 163, 184, 0.09);
+
+    color: #f1f5f9;
+}
+
+.parentButton.expanded svg,
+.parentButton.parentActive svg {
+    color: #4ade80;
+}
+
+.parentButton.expanded .menuLabel,
+.parentButton.parentActive .menuLabel {
+    color: #f1f5f9;
+}
+
+/* =========================================
+   DROPDOWN ARROW
+========================================= */
+
+.arrow {
+    margin-left: auto;
+
+    color: #8295aa;
+
+    transition:
+        transform 0.25s ease,
+        color 0.2s ease;
+}
+
+.arrowOpen {
+    transform: rotate(180deg);
+
+    color: #4ade80;
+}
+
+/* =========================================
+   SUBMENU ANIMATION
+========================================= */
+
+.subMenuContainer {
+    display: grid;
+    grid-template-rows: 0fr;
+
+    opacity: 0;
+
+    transition:
+        grid-template-rows 0.28s ease,
+        opacity 0.2s ease;
+}
+
+.subMenuContainerOpen {
+    grid-template-rows: 1fr;
+
+    opacity: 1;
+}
+
+.subMenu {
+    min-height: 0;
+    overflow: hidden;
+
+    margin-left: 23px;
+    padding: 4px 0 5px 15px;
+
+    border-left: 1px solid rgba(148, 163, 184, 0.17);
+}
+
+/* =========================================
+   SUBMENU ITEM
+========================================= */
+
+.subMenuItem {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-height: 37px;
+
+    margin: 3px 0;
+    padding: 0 10px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    color: #899bb0;
+
+    text-decoration: none;
+
+    font-size: 11.5px;
+    font-weight: 520;
+
+    transition: all 0.2s ease;
+}
+
+.subMenuItem:hover {
+    background: rgba(255, 255, 255, 0.055);
+
+    color: #e2e8f0;
+}
+
+.subMenuDot {
+    width: 6px;
+    height: 6px;
+    min-width: 6px;
+
+    border-radius: 50%;
+
+    background: #52677e;
+
+    transition: all 0.2s ease;
+}
+
+/* ACTIVE SUBMENU */
+
+.subMenuActive {
+    background: rgba(34, 197, 94, 0.10);
+
+    border-color: rgba(74, 222, 128, 0.10);
+
+    color: #86efac;
+
+    font-weight: 700;
+}
+
+.subMenuActive .subMenuDot {
+    background: #4ade80;
+
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12);
+}
+
+/* =========================================
+   ADMIN BADGE
+========================================= */
+
+.menuItem small {
+    padding: 4px 7px;
+
+    border: 1px solid rgba(74, 222, 128, 0.18);
+    border-radius: 5px;
+
+    background: rgba(34, 197, 94, 0.12);
+
+    color: #4ade80;
+
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 0.5px;
+}
+
+/* =========================================
+   SIDEBAR FOOTER
+========================================= */
+
+.sidebarFooter {
+    flex-shrink: 0;
+
+    padding: 13px;
+
+    border-top: 1px solid rgba(148, 163, 184, 0.11);
+
+    background: rgba(5, 12, 24, 0.30);
+}
+
+/* =========================================
+   ACCOUNT CARD
+========================================= */
+
+.accountCard {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px;
+
+    border: 1px solid rgba(148, 163, 184, 0.11);
+    border-radius: 11px;
+
+    background: #172438;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+
+    border: 1px solid rgba(74, 222, 128, 0.20);
+    border-radius: 9px;
+
+    background: rgba(34, 197, 94, 0.13);
+
+    color: #4ade80;
+
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.accountDetails {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.accountDetails strong {
+    overflow: hidden;
+
+    color: #e2e8f0;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.accountDetails span {
+    color: #8498ae;
+
+    font-size: 10px;
+}
+
+.onlineDot {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow: 0 0 9px rgba(34, 197, 94, 0.55);
+}
+
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+
+.logoutButton {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    width: 100%;
+    height: 42px;
+
+    margin-top: 9px;
+    padding: 0 12px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: #9aabbe;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.logoutButton:hover {
+    background: rgba(239, 68, 68, 0.11);
+
+    border-color: rgba(239, 68, 68, 0.15);
+
+    color: #fca5a5;
+}
+
+.logoutButton svg {
+    flex-shrink: 0;
+}
+
+/* =========================================
+   VERSION
+========================================= */
+
+.version {
+    padding-top: 10px;
+
+    color: #61758b;
+
+    text-align: center;
+
+    font-size: 9px;
+    font-weight: 550;
+}
+
+/* =========================================
+   MOBILE HEADER
+========================================= */
+
+.mobileHeader {
+    display: none;
+}
+
+.mobileBrand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #f8fafc;
+
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.mobileBrand strong {
+    color: #4ade80;
+}
+
+.mobileLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 31px;
+    height: 31px;
+
+    border-radius: 9px;
+
+    background: linear-gradient(
+        145deg,
+        #22c55e,
+        #15803d
+    );
+
+    color: #ffffff;
+
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.mobileSpacer {
+    width: 38px;
+}
+
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
+
+.mobileMenuButton {
+    display: none;
+}
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+.closeButton {
+    display: none;
+}
+
+/* =========================================
+   OVERLAY
+========================================= */
+
+.overlay {
+    display: none;
+}
+
+/* =========================================
+   RESPONSIVE TABLET + MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: min(290px, 85vw);
+
+        border-radius: 0 19px 19px 0;
+
+        transform: translateX(-105%);
+
+        box-shadow: 15px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar.sidebarOpen {
+        transform: translateX(0);
+    }
+
+    /* MOBILE HEADER */
+
+    .mobileHeader {
+        position: fixed;
+
+        top: 0;
+        left: 0;
+        right: 0;
+
+        z-index: 900;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        height: 60px;
+
+        padding: 0 16px;
+
+        background: #101827;
+
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+    }
+
+    /* MENU BUTTON */
+
+    .mobileMenuButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 38px;
+        height: 38px;
+
+        border: 1px solid #34465c;
+        border-radius: 9px;
+
+        background: #1b2b40;
+
+        color: #4ade80;
+
+        cursor: pointer;
+
+        transition: all 0.2s ease;
+    }
+
+    .mobileMenuButton:hover {
+        background: #243b52;
+    }
+
+    /* MOBILE BRAND */
+
+    .mobileBrand .mobileLogo {
+        width: 31px;
+        height: 31px;
+    }
+
+    /* CLOSE BUTTON */
+
+    .closeButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 32px;
+        height: 32px;
+
+        border: 1px solid #34465c;
+        border-radius: 8px;
+
+        background: #1b2b40;
+
+        color: #cbd5e1;
+
+        cursor: pointer;
+
+        transition: all 0.2s ease;
+    }
+
+    .closeButton:hover {
+        background: #263c52;
+        color: #4ade80;
+    }
+
+    /* OVERLAY */
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+
+        z-index: 950;
+
+        display: block;
+
+        background: rgba(2, 6, 23, 0.72);
+
+        backdrop-filter: blur(3px);
+
+        opacity: 0;
+        visibility: hidden;
+
+        transition:
+            opacity 0.25s ease,
+            visibility 0.25s ease;
+    }
+
+    .overlayVisible {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        width: min(290px, 85vw);
+    }
+
+    .mobileHeader {
+        padding: 0 13px;
+    }
+
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar,
+    .menuItem,
+    .subMenuItem,
+    .arrow,
+    .overlay,
+    .subMenuContainer {
+        transition: none;
+    }
+
+}

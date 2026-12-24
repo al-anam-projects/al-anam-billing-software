@@ -1,0 +1,256 @@
+
+.dashboard {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* Header */
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.pageHeader h1 {
+  font-size: 28px;
+  color: #111827;
+  margin: 0 0 8px;
+}
+
+.pageHeader p {
+  color: #6b7280;
+  margin: 0;
+  font-size: 14px;
+}
+
+.primaryButton {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Summary Cards */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.summaryCard {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.cardIcon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.purple {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.summaryCard h2 {
+  margin: 18px 0 6px;
+  font-size: 25px;
+  color: #111827;
+}
+
+.summaryCard p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* Main Content */
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+  gap: 20px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panelHeader h2 {
+  font-size: 17px;
+  color: #111827;
+  margin: 0;
+}
+
+.textButton {
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Invoice Table */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.invoiceTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.invoiceTable th {
+  padding: 13px 10px;
+  font-size: 12px;
+  color: #6b7280;
+  background: #f9fafb;
+}
+
+.invoiceTable td {
+  padding: 15px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: #374151;
+}
+
+.status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.partiallypaid {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.unpaid {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Quick Actions */
+
+.quickActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quickActions button {
+  padding: 13px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  text-align: left;
+  color: #374151;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.quickActions button:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pageHeader h1 {
+    font-size: 23px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summaryCard {
+    padding: 17px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}

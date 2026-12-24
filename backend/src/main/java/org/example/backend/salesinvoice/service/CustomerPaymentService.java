@@ -1,52 +1,67 @@
 
 package org.example.backend.salesinvoice.service;
 
-import jakarta.persistence.EntityNotFoundException;
-
-import lombok.RequiredArgsConstructor;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import org.example.backend.salesinvoice.entity.SalesInvoice;
-import org.example.backend.salesinvoice.entity.CustomerPayment;
-
-import org.example.backend.salesinvoice.repo.SalesInvoiceRepository;
-import org.example.backend.salesinvoice.repo.CustomerPaymentRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.List;
 
 import org.example.backend.salesinvoice.dto.customerpayment.CustomerPaymentRequest;
 import org.example.backend.salesinvoice.dto.customerpayment.CustomerPaymentResponse;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.util.Locale;
+import org.example.backend.salesinvoice.entity.CustomerPayment;
+import org.example.backend.salesinvoice.entity.SalesInvoice;
+
+import org.example.backend.salesinvoice.repo.CustomerPaymentRepository;
+import org.example.backend.salesinvoice.repo.SalesInvoiceRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class CustomerPaymentService {
 
-    private final SalesInvoiceRepository salesInvoiceRepository;
     private final CustomerPaymentRepository customerPaymentRepository;
+    private final SalesInvoiceRepository salesInvoiceRepository;
+
+    private static final BigDecimal ZERO =
+            BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
 
     // ==========================================
-    // ADD PAYMENT TO AN EXISTING INVOICE
+    // ADD PAYMENT
     // ==========================================
 
+    @Transactional
     public CustomerPaymentResponse addPayment(
             Long invoiceId,
             CustomerPaymentRequest request
     ) {
 
-        // 1. FETCH INVOICE
+        if (invoiceId == null) {
+            throw new IllegalArgumentException("Invoice ID is required");
+        }
 
-        SalesInvoice invoice = salesInvoiceRepository.findById(invoiceId)
+        if (request == null) {
+            throw new IllegalArgumentException("Payment request is required");
+        }
+
+        // ==========================================
+        // 1. FIND AND LOCK INVOICE
+        // ==========================================
+
+        SalesInvoice invoice = salesInvoiceRepository
+                .findByIdForUpdate(invoiceId)
                 .orElseThrow(() ->
-                        new EntityNotFoundException("Invoice not found")
+                        new EntityNotFoundException("Sales invoice not found")
                 );
 
+        // ==========================================
         // 2. CHECK INVOICE STATUS
+        // ==========================================
 
         if ("CANCELLED".equalsIgnoreCase(invoice.getInvoiceStatus())) {
             throw new IllegalArgumentException(
@@ -54,64 +69,108 @@ public class CustomerPaymentService {
             );
         }
 
+        // ==========================================
         // 3. VALIDATE PAYMENT AMOUNT
+        // ==========================================
 
-        if (request.getAmount() == null
-                || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        BigDecimal amount = request.getAmount();
 
+        if (amount == null
+                || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "Payment amount must be greater than zero"
             );
         }
 
-        BigDecimal paymentAmount = request.getAmount()
-                .setScale(2, RoundingMode.HALF_UP);
+        amount = amount.setScale(2, RoundingMode.HALF_UP);
 
-        BigDecimal balanceDue = invoice.getBalanceDue() != null
-                ? invoice.getBalanceDue()
-                : BigDecimal.ZERO;
-
-        if (paymentAmount.compareTo(balanceDue) > 0) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
-                    "Payment cannot exceed the outstanding balance"
+                    "Payment amount must be greater than zero"
             );
         }
+
+        // ==========================================
+        // 4. GET ADJUSTED INVOICE TOTAL
+        // ==========================================
+
+        // Use adjustedGrandTotal because sales returns
+        // reduce the amount payable by the customer.
+
+        BigDecimal adjustedGrandTotal = invoice.getAdjustedGrandTotal() != null
+                ? invoice.getAdjustedGrandTotal()
+                : invoice.getGrandTotal();
+
+        adjustedGrandTotal = safeAmount(adjustedGrandTotal);
+
+        if (adjustedGrandTotal.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalStateException(
+                    "Adjusted invoice total cannot be negative"
+            );
+        }
+
+        // ==========================================
+        // 5. GET TOTAL PAID
+        // ==========================================
+
+        BigDecimal totalPaid = safeAmount(invoice.getTotalPaid());
+
+        // ==========================================
+        // 6. CALCULATE REMAINING BALANCE
+        // ==========================================
+
+        BigDecimal balanceDue = adjustedGrandTotal
+                .subtract(totalPaid)
+                .setScale(2, RoundingMode.HALF_UP);
 
         if (balanceDue.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
-                    "This invoice is already fully paid"
+                    "No outstanding balance is available for this invoice"
             );
         }
 
-        // 4. VALIDATE PAYMENT METHOD
+        // ==========================================
+        // 7. PREVENT EXCESS PAYMENT
+        // ==========================================
 
-        if (request.getPaymentMethod() == null
-                || request.getPaymentMethod().isBlank()) {
+        if (amount.compareTo(balanceDue) > 0) {
+            throw new IllegalArgumentException(
+                    "Payment amount cannot exceed the remaining balance. "
+                            + "Remaining balance: " + balanceDue
+            );
+        }
 
+        // ==========================================
+        // 8. VALIDATE PAYMENT METHOD
+        // ==========================================
+
+        String paymentMethod = request.getPaymentMethod();
+
+        if (paymentMethod == null || paymentMethod.isBlank()) {
             throw new IllegalArgumentException(
                     "Payment method is required"
             );
         }
 
-        String paymentMethod = request.getPaymentMethod()
-                .trim()
-                .toUpperCase(Locale.ROOT);
+        paymentMethod = paymentMethod.trim().toUpperCase();
 
         if (!paymentMethod.equals("CASH")
                 && !paymentMethod.equals("UPI")
                 && !paymentMethod.equals("BANK_TRANSFER")) {
 
             throw new IllegalArgumentException(
-                    "Payment method must be CASH, UPI or BANK_TRANSFER"
+                    "Invalid payment method. Use CASH, UPI or BANK_TRANSFER"
             );
         }
 
-        // 5. CREATE PAYMENT
+        // ==========================================
+        // 9. CREATE PAYMENT TRANSACTION
+        // ==========================================
 
         CustomerPayment payment = new CustomerPayment();
 
         payment.setSalesInvoice(invoice);
-        payment.setAmount(paymentAmount);
+        payment.setAmount(amount);
 
         payment.setPaymentDate(
                 request.getPaymentDate() != null
@@ -129,37 +188,66 @@ public class CustomerPaymentService {
 
         payment.setPaymentStatus("COMPLETED");
 
+        // ==========================================
+        // 10. SAVE PAYMENT
+        // ==========================================
+
         CustomerPayment savedPayment =
                 customerPaymentRepository.save(payment);
 
-        // 6. UPDATE INVOICE PAYMENT SUMMARY
+        // ==========================================
+        // 11. UPDATE INVOICE PAYMENT SUMMARY
+        // ==========================================
 
-        BigDecimal previousPaid = invoice.getTotalPaid() != null
-                ? invoice.getTotalPaid()
-                : BigDecimal.ZERO;
-
-        BigDecimal newTotalPaid = previousPaid
-                .add(paymentAmount)
+        BigDecimal updatedTotalPaid = totalPaid
+                .add(amount)
                 .setScale(2, RoundingMode.HALF_UP);
 
-        BigDecimal newBalanceDue = balanceDue
-                .subtract(paymentAmount)
+        BigDecimal updatedBalanceDue = adjustedGrandTotal
+                .subtract(updatedTotalPaid)
                 .setScale(2, RoundingMode.HALF_UP);
 
-        invoice.setTotalPaid(newTotalPaid);
-        invoice.setBalanceDue(newBalanceDue);
+        invoice.setTotalPaid(updatedTotalPaid);
+        invoice.setBalanceDue(updatedBalanceDue);
 
-        if (newBalanceDue.compareTo(BigDecimal.ZERO) == 0) {
+        // ==========================================
+        // 12. UPDATE PAYMENT STATUS
+        // ==========================================
+
+        if (updatedBalanceDue.compareTo(BigDecimal.ZERO) == 0) {
+
             invoice.setPaymentStatus("PAID");
-        } else {
+
+        } else if (updatedTotalPaid.compareTo(BigDecimal.ZERO) > 0) {
+
             invoice.setPaymentStatus("PARTIALLY_PAID");
+
+        } else {
+
+            invoice.setPaymentStatus("UNPAID");
         }
 
         salesInvoiceRepository.save(invoice);
 
-        // 7. RETURN PAYMENT RESPONSE
+        // ==========================================
+        // 13. RETURN PAYMENT RESPONSE
+        // ==========================================
 
         return mapToResponse(savedPayment);
+    }
+
+    // ==========================================
+    // GET ALL PAYMENTS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<CustomerPaymentResponse> getAllPayments() {
+
+        return customerPaymentRepository
+                .findAllByOrderByPaymentDateDesc()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     // ==========================================
@@ -169,17 +257,38 @@ public class CustomerPaymentService {
     @Transactional(readOnly = true)
     public CustomerPaymentResponse getPaymentById(Long paymentId) {
 
+        if (paymentId == null) {
+            throw new IllegalArgumentException(
+                    "Payment ID is required"
+            );
+        }
+
         CustomerPayment payment = customerPaymentRepository
                 .findById(paymentId)
                 .orElseThrow(() ->
-                        new EntityNotFoundException("Payment not found")
+                        new EntityNotFoundException(
+                                "Customer payment not found"
+                        )
                 );
 
         return mapToResponse(payment);
     }
 
     // ==========================================
-    // MAP ENTITY TO RESPONSE
+    // SAFE BIG DECIMAL
+    // ==========================================
+
+    private BigDecimal safeAmount(BigDecimal amount) {
+
+        if (amount == null) {
+            return ZERO;
+        }
+
+        return amount.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    // ==========================================
+    // MAP ENTITY TO RESPONSE DTO
     // ==========================================
 
     private CustomerPaymentResponse mapToResponse(
@@ -197,6 +306,15 @@ public class CustomerPaymentService {
 
         response.setInvoiceNumber(
                 payment.getSalesInvoice().getInvoiceNumber()
+        );
+
+        // Customer name
+        response.setCustomerName(
+                payment.getSalesInvoice().getCustomer() != null
+                        ? payment.getSalesInvoice()
+                        .getCustomer()
+                        .getShopName()
+                        : null
         );
 
         response.setAmount(payment.getAmount());

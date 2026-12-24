@@ -2,14 +2,16 @@
 package org.example.backend.salesinvoice.entity;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 import org.example.backend.bussinessSetings.entity.BusinessSettings;
 import org.example.backend.customer.entity.Customer;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -21,304 +23,250 @@ import java.time.LocalDateTime;
                 @Index(name = "idx_sales_invoice_number", columnList = "invoice_number"),
                 @Index(name = "idx_sales_invoice_date", columnList = "invoice_date"),
                 @Index(name = "idx_sales_invoice_customer", columnList = "customer_id"),
-                @Index(name = "idx_sales_invoice_status", columnList = "invoice_status")
+                @Index(name = "idx_sales_invoice_status", columnList = "invoice_status"),
+                @Index(name = "idx_sales_invoice_payment_status", columnList = "payment_status")
         }
 )
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class SalesInvoice {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    // INVOICE IDENTIFICATION
-
+    // Invoice details
     @Column(name = "invoice_number", nullable = false, unique = true, length = 30)
     private String invoiceNumber;
 
     @Column(name = "invoice_date", nullable = false)
     private LocalDate invoiceDate;
 
-    @Column(length = 100)
+    @Column(name = "purchase_order_number", length = 100)
     private String purchaseOrderNumber;
 
-
-    // CUSTOMER RELATIONSHIP
-
+    // Customer relationship
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-
-    // CUSTOMER SNAPSHOT
-
-    @Column(nullable = false, length = 200)
+    // Customer snapshot
+    @Column(name = "customer_name", nullable = false, length = 150)
     private String customerName;
 
-    @Column(length = 20)
-    private String customerPhoneNumber;
+    @Column(name = "customer_phone", length = 15)
+    private String customerPhone;
 
-    @Column(length = 500)
+    @Column(name = "customer_address", length = 255)
     private String customerAddress;
 
-    @Column(length = 100)
+    @Column(name = "customer_city", length = 100)
     private String customerCity;
 
-    @Column(length = 100)
+    @Column(name = "customer_district", length = 100)
     private String customerDistrict;
 
-    @Column(length = 100)
+    @Column(name = "customer_state", length = 100)
     private String customerState;
 
-    @Column(length = 10)
+    @Column(name = "customer_pincode", length = 10)
     private String customerPincode;
 
-    @Column(length = 20)
+    @Column(name = "customer_gst_number", length = 20)
     private String customerGstNumber;
 
-    @Column(length = 10)
+    @Column(name = "customer_state_code", length = 2)
     private String customerStateCode;
 
-
-    // BUSINESS SETTINGS RELATIONSHIP
-
+    // Business relationship
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "business_settings_id", nullable = false)
     private BusinessSettings businessSettings;
 
-
-    // BUSINESS SNAPSHOT
-
-    @Column(nullable = false, length = 200)
+    // Business snapshot
+    @Column(name = "business_name", nullable = false, length = 150)
     private String businessName;
 
-    @Column(length = 500)
+    @Column(name = "business_address", length = 255)
     private String businessAddress;
 
-    @Column(length = 100)
+    @Column(name = "business_city", length = 100)
     private String businessCity;
 
-    @Column(length = 100)
+    @Column(name = "business_district", length = 100)
     private String businessDistrict;
 
-    @Column(length = 100)
+    @Column(name = "business_state", length = 100)
     private String businessState;
 
-    @Column(length = 10)
+    @Column(name = "business_state_code", length = 2)
     private String businessStateCode;
 
-    @Column(length = 10)
+    @Column(name = "business_pincode", length = 10)
     private String businessPincode;
 
-    @Column(length = 20)
-    private String businessPhoneNumber;
+    @Column(name = "business_phone", length = 20)
+    private String businessPhone;
 
-    @Column(length = 150)
+    @Column(name = "business_email", length = 150)
     private String businessEmail;
 
-    @Column(length = 20)
+    @Column(name = "business_gst_number", length = 20)
     private String businessGstNumber;
 
-    @Column(length = 30)
-    private String gstRegistrationType;
+    @Column(name = "business_registration_type", length = 30)
+    private String businessRegistrationType;
 
-    @Column(length = 1000)
+    @Column(name = "business_logo_url", length = 500)
     private String businessLogoUrl;
 
-    @Column(length = 150)
+    // Bank snapshot
+    @Column(name = "bank_name", length = 150)
     private String bankName;
 
-    @Column(length = 150)
+    @Column(name = "account_holder_name", length = 150)
     private String accountHolderName;
 
-    @Column(length = 50)
+    @Column(name = "account_number", length = 50)
     private String accountNumber;
 
-    @Column(length = 20)
+    @Column(name = "ifsc_code", length = 20)
     private String ifscCode;
 
-    @Column(length = 100)
+    @Column(name = "branch_name", length = 150)
     private String branchName;
 
-    @Column(length = 150)
+    @Column(name = "upi_id", length = 100)
     private String upiId;
 
-    @Column(length = 100)
+    @Column(name = "authorized_person_name", length = 150)
     private String authorizedPersonName;
 
-
-    // PRICE TYPE
-
-    @Column(nullable = false, length = 20)
+    // Pricing
+    @Column(name = "price_type", nullable = false, length = 20)
     private String priceType = "WHOLESALE";
 
-    // WHOLESALE / RETAIL
-
-
-    // GST DETAILS
-
-    @Column(nullable = false)
+    // GST
+    @Column(name = "gst_enabled", nullable = false)
     private Boolean gstEnabled = false;
 
-    // Invoice-level GST rate
-
-    @Column(nullable = false, precision = 5, scale = 2)
+    @Column(name = "gst_rate", precision = 5, scale = 2, nullable = false)
     private BigDecimal gstRate = BigDecimal.ZERO;
 
-    @Column(length = 100)
+    @Column(name = "place_of_supply", length = 100)
     private String placeOfSupply;
 
-    @Column(length = 10)
+    @Column(name = "place_of_supply_state_code", length = 2)
     private String placeOfSupplyStateCode;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    // Invoice totals
+    @Column(name = "total_taxable_amount", precision = 12, scale = 2, nullable = false)
     private BigDecimal totalTaxableAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "cgst_amount", precision = 12, scale = 2, nullable = false)
     private BigDecimal cgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "sgst_amount", precision = 12, scale = 2, nullable = false)
     private BigDecimal sgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "igst_amount", precision = 12, scale = 2, nullable = false)
     private BigDecimal igstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "total_tax_amount", precision = 12, scale = 2, nullable = false)
     private BigDecimal totalTaxAmount = BigDecimal.ZERO;
 
-
-    // INVOICE AMOUNTS
-
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "subtotal", precision = 12, scale = 2, nullable = false)
     private BigDecimal subtotal = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "total_discount", precision = 12, scale = 2, nullable = false)
     private BigDecimal totalDiscount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "round_off", precision = 12, scale = 2, nullable = false)
     private BigDecimal roundOff = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    // Original invoice total. Never overwrite this for returns.
+    @Column(name = "grand_total", precision = 12, scale = 2, nullable = false)
     private BigDecimal grandTotal = BigDecimal.ZERO;
 
+    // Return summary
+    @Column(name = "total_returned_amount", precision = 12, scale = 2, nullable = false)
+    private BigDecimal totalReturnedAmount = BigDecimal.ZERO;
 
-    // PAYMENT SUMMARY
+    // Original grand total minus completed return amounts.
+    @Column(name = "adjusted_grand_total", precision = 12, scale = 2, nullable = false)
+    private BigDecimal adjustedGrandTotal = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    // Payment summary
+    @Column(name = "total_paid", precision = 12, scale = 2, nullable = false)
     private BigDecimal totalPaid = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "balance_due", precision = 12, scale = 2, nullable = false)
     private BigDecimal balanceDue = BigDecimal.ZERO;
 
-    @Column(nullable = false, length = 30)
+    @Column(name = "payment_status", nullable = false, length = 20)
     private String paymentStatus = "UNPAID";
 
-    // UNPAID / PARTIALLY_PAID / PAID
-
-
-    // INVOICE STATUS
-
-    @Column(nullable = false, length = 30)
+    @Column(name = "invoice_status", nullable = false, length = 20)
     private String invoiceStatus = "DRAFT";
 
-    // DRAFT / CONFIRMED / CANCELLED
-
-
-    // INVOICE NOTES
-
-    @Column(length = 500)
+    @Column(name = "invoice_notes", length = 1000)
     private String invoiceNotes;
 
-    @Column(length = 1000)
+    @Column(name = "terms_and_conditions", length = 2000)
     private String termsAndConditions;
 
-
-    // TIMESTAMPS
-
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
 
     @PrePersist
     protected void onCreate() {
-
         LocalDateTime now = LocalDateTime.now();
 
-        createdAt = now;
-        updatedAt = now;
+        if (createdAt == null) createdAt = now;
+        if (updatedAt == null) updatedAt = now;
+        if (invoiceDate == null) invoiceDate = LocalDate.now();
 
-        if (gstEnabled == null) {
-            gstEnabled = false;
+        totalTaxableAmount = safeAmount(totalTaxableAmount);
+        cgstAmount = safeAmount(cgstAmount);
+        sgstAmount = safeAmount(sgstAmount);
+        igstAmount = safeAmount(igstAmount);
+        totalTaxAmount = safeAmount(totalTaxAmount);
+        subtotal = safeAmount(subtotal);
+        totalDiscount = safeAmount(totalDiscount);
+        roundOff = safeAmount(roundOff);
+        grandTotal = safeAmount(grandTotal);
+        totalReturnedAmount = safeAmount(totalReturnedAmount);
+        totalPaid = safeAmount(totalPaid);
+        balanceDue = safeAmount(balanceDue);
+
+        if (gstEnabled == null) gstEnabled = false;
+        if (gstRate == null) gstRate = BigDecimal.ZERO;
+
+        if (adjustedGrandTotal == null ||
+                adjustedGrandTotal.compareTo(BigDecimal.ZERO) == 0) {
+            adjustedGrandTotal = grandTotal;
+        } else {
+            adjustedGrandTotal = safeAmount(adjustedGrandTotal);
         }
 
-        if (gstRate == null) {
-            gstRate = BigDecimal.ZERO;
-        }
-
-        if (priceType == null) {
-            priceType = "WHOLESALE";
-        }
-
-        if (paymentStatus == null) {
-            paymentStatus = "UNPAID";
-        }
-
-        if (invoiceStatus == null) {
-            invoiceStatus = "DRAFT";
-        }
-
-        if (totalTaxableAmount == null) {
-            totalTaxableAmount = BigDecimal.ZERO;
-        }
-
-        if (cgstAmount == null) {
-            cgstAmount = BigDecimal.ZERO;
-        }
-
-        if (sgstAmount == null) {
-            sgstAmount = BigDecimal.ZERO;
-        }
-
-        if (igstAmount == null) {
-            igstAmount = BigDecimal.ZERO;
-        }
-
-        if (totalTaxAmount == null) {
-            totalTaxAmount = BigDecimal.ZERO;
-        }
-
-        if (subtotal == null) {
-            subtotal = BigDecimal.ZERO;
-        }
-
-        if (totalDiscount == null) {
-            totalDiscount = BigDecimal.ZERO;
-        }
-
-        if (roundOff == null) {
-            roundOff = BigDecimal.ZERO;
-        }
-
-        if (grandTotal == null) {
-            grandTotal = BigDecimal.ZERO;
-        }
-
-        if (totalPaid == null) {
-            totalPaid = BigDecimal.ZERO;
-        }
-
-        if (balanceDue == null) {
-            balanceDue = BigDecimal.ZERO;
-        }
+        if (paymentStatus == null) paymentStatus = "UNPAID";
+        if (invoiceStatus == null) invoiceStatus = "DRAFT";
+        if (priceType == null) priceType = "WHOLESALE";
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    private BigDecimal safeAmount(BigDecimal amount) {
+        return amount == null
+                ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+                : amount.setScale(2, RoundingMode.HALF_UP);
     }
 }

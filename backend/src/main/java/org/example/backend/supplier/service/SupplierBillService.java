@@ -17,6 +17,9 @@ import org.example.backend.supplier.entity.SupplierStatus;
 import org.example.backend.supplier.repo.SupplierRepository;
 import org.example.backend.supplier.repo.SupplierBillRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -98,14 +101,13 @@ public class SupplierBillService {
     }
 
 
-    // GET ALL SUPPLIER BILLS
+    // GET ALL SUPPLIER BILLS WITH PAGINATION
     @Transactional(readOnly = true)
-    public List<SupplierBillResponse> getAllSupplierBills() {
+    public Page<SupplierBillResponse> getAllSupplierBills(
+            Pageable pageable) {
 
-        return supplierBillRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return supplierBillRepository.findAll(pageable)
+                .map(this::mapToResponse);
     }
 
 
@@ -117,15 +119,36 @@ public class SupplierBillService {
     }
 
 
-    // GET BILLS BY SUPPLIER
+    // GET BILLS BY SUPPLIER WITH PAGINATION
     @Transactional(readOnly = true)
-    public List<SupplierBillResponse> getBillsBySupplier(
-            Long supplierId) {
+    public Page<SupplierBillResponse> getBillsBySupplier(
+            Long supplierId,
+            Pageable pageable) {
 
-        return supplierBillRepository.findBySupplierId(supplierId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return supplierBillRepository
+                .findBySupplierId(supplierId, pageable)
+                .map(this::mapToResponse);
+    }
+
+
+    // SEARCH SUPPLIER BILLS BY INVOICE NUMBER WITH PAGINATION
+    @Transactional(readOnly = true)
+    public Page<SupplierBillResponse> searchSupplierBills(
+            String invoiceNumber,
+            Pageable pageable) {
+
+        if (invoiceNumber == null || invoiceNumber.isBlank()) {
+            throw new RuntimeException(
+                    "Invoice number is required"
+            );
+        }
+
+        return supplierBillRepository
+                .findBySupplierInvoiceNumberContainingIgnoreCase(
+                        invoiceNumber.trim(),
+                        pageable
+                )
+                .map(this::mapToResponse);
     }
 
 

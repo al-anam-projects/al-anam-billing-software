@@ -1,3 +1,4 @@
+
 package org.example.backend.category.dto;
 
 import jakarta.validation.constraints.NotBlank;
@@ -7,6 +8,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -20,4 +23,6 @@ public class CategoryRequest {
 
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
+
+    private MultipartFile image;
 }

@@ -1,11 +1,17 @@
 
 package org.example.backend.product.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -53,4 +59,18 @@ public class ProductRequest {
     @DecimalMin(value = "0.00", message = "MRP cannot be negative")
     @Digits(integer = 10, fraction = 2, message = "Invalid MRP")
     private BigDecimal mrp;
+
+    // Dynamic product specifications
+    @Valid
+    private List<@NotNull(message = "Specification cannot be null")
+    @Valid ProductSpecificationRequest> specifications = new ArrayList<>();
+
+    // MAIN PRODUCT IMAGE
+    private MultipartFile mainImage;
+
+    // SUB IMAGE 1
+    private MultipartFile subImage1;
+
+    // SUB IMAGE 2
+    private MultipartFile subImage2;
 }

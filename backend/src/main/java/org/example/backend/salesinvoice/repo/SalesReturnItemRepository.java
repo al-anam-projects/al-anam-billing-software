@@ -11,29 +11,39 @@ import java.util.List;
 @Repository
 public interface SalesReturnItemRepository extends JpaRepository<SalesReturnItem, Long> {
 
-    // Get all items in a return
+    // Items belonging to a return document
     List<SalesReturnItem> findBySalesReturnId(Long salesReturnId);
 
+    List<SalesReturnItem> findBySalesReturnIdOrderByIdAsc(
+            Long salesReturnId
+    );
 
-    // Get return items in ID order
-    List<SalesReturnItem> findBySalesReturnIdOrderByIdAsc(Long salesReturnId);
+    // Return history for an original invoice item
+    List<SalesReturnItem> findBySalesInvoiceItemId(
+            Long salesInvoiceItemId
+    );
 
-
-    // Get all returns for an original invoice item
-    List<SalesReturnItem> findBySalesInvoiceItemId(Long salesInvoiceItemId);
-
-
-    // Get return items belonging to a specific return and invoice item
+    // Find a particular invoice item within a return
     List<SalesReturnItem> findBySalesReturnIdAndSalesInvoiceItemId(
             Long salesReturnId,
             Long salesInvoiceItemId
     );
 
-
-    // Count items in a return
     long countBySalesReturnId(Long salesReturnId);
 
-
-    // Check whether an invoice item has already been returned
     boolean existsBySalesInvoiceItemId(Long salesInvoiceItemId);
+
+    // All returned quantities for an original invoice item
+    List<SalesReturnItem>
+    findBySalesInvoiceItem_IdAndSalesReturn_ReturnStatus(
+            Long salesInvoiceItemId,
+            String returnStatus
+    );
+
+    // All returned items for an original invoice
+    List<SalesReturnItem>
+    findBySalesInvoiceItem_SalesInvoice_IdAndSalesReturn_ReturnStatus(
+            Long salesInvoiceId,
+            String returnStatus
+    );
 }

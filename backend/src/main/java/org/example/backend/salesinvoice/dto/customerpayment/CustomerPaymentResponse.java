@@ -15,33 +15,21 @@ public class CustomerPaymentResponse {
     private Long id;
 
     private Long salesInvoiceId;
-
     private String invoiceNumber;
-
+    private String customerName;
 
     // PAYMENT DETAILS
-
     private BigDecimal amount;
-
     private LocalDate paymentDate;
-
     private String paymentMethod;
-
     private String transactionReference;
-
     private String notes;
 
-
-    // PAYMENT RECORD STATUS
-
+    // PAYMENT STATUS
+    // COMPLETED / REVERSED
     private String paymentStatus;
 
-    // COMPLETED / REVERSED
-
-
     // TIMESTAMPS
-
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 }

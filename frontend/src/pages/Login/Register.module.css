@@ -1,0 +1,264 @@
+
+.page {
+    padding: 32px;
+    min-height: 100%;
+    background: #f8fafc;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.header h1 {
+    font-size: 25px;
+    font-weight: 700;
+    color: #172033;
+    margin: 0 0 7px;
+}
+
+.header p {
+    color: #778196;
+    font-size: 14px;
+    margin: 0;
+}
+
+.card {
+    max-width: 850px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 26px;
+}
+
+.cardHeader h2 {
+    font-size: 17px;
+    color: #202b3c;
+    margin: 0 0 5px;
+}
+
+.cardHeader p {
+    font-size: 13px;
+    color: #8490a3;
+    margin: 0;
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formGroup label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #39465a;
+}
+
+.formGroup input {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #dce2ea;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    color: #263247;
+    background: #ffffff;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formGroup input::placeholder {
+    color: #a5adba;
+}
+
+.formGroup input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.09);
+}
+
+.roleInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding: 13px 15px;
+    border-radius: 7px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+}
+
+.roleInfo span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.roleInfo strong {
+    font-size: 12px;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 6px 12px;
+    border-radius: 5px;
+}
+
+.passwordWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.passwordWrapper input {
+    width: 100%;
+    padding-right: 55px;
+}
+
+.toggleButton {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggleButton:hover {
+    opacity: 0.7;
+}
+
+.formGroup small {
+    display: block;
+    margin-top: 5px;
+    color: #777;
+    font-size: 12px;
+}
+
+.error,
+.success {
+    padding: 12px 14px;
+    margin-top: 18px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.error {
+    color: #b42318;
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+}
+
+.success {
+    color: #067647;
+    background: #ecfdf3;
+    border: 1px solid #abefc6;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f4;
+}
+
+.actions button {
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.resetButton {
+    background: #ffffff;
+    border: 1px solid #dce2ea;
+    color: #526075;
+}
+
+.resetButton:hover {
+    background: #f8fafc;
+}
+
+.submitButton {
+    background: #4f46e5;
+    border: 1px solid #4f46e5;
+    color: #ffffff;
+}
+
+.submitButton:hover {
+    background: #4338ca;
+}
+
+.actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .page {
+        padding: 18px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .formGrid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 420px) {
+    .actions {
+        flex-direction: column-reverse;
+    }
+
+    .actions button {
+        width: 100%;
+    }
+}

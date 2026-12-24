@@ -12,27 +12,24 @@ import java.util.Optional;
 @Repository
 public interface SalesInvoiceItemRepository extends JpaRepository<SalesInvoiceItem, Long> {
 
-    // Get all products belonging to an invoice
     List<SalesInvoiceItem> findBySalesInvoiceId(Long salesInvoiceId);
 
-
-    // Get invoice products in ID order
     List<SalesInvoiceItem> findBySalesInvoiceIdOrderByIdAsc(Long salesInvoiceId);
 
-
-    // Find a specific item inside an invoice
     Optional<SalesInvoiceItem> findByIdAndSalesInvoiceId(
             Long id,
             Long salesInvoiceId
     );
 
-
-    // Count products in an invoice
     long countBySalesInvoiceId(Long salesInvoiceId);
 
-
-    // Check whether an invoice contains a particular product
     boolean existsBySalesInvoiceIdAndProductId(
+            Long salesInvoiceId,
+            Long productId
+    );
+
+    Optional<SalesInvoiceItem> findByIdAndSalesInvoiceIdAndProductId(
+            Long id,
             Long salesInvoiceId,
             Long productId
     );

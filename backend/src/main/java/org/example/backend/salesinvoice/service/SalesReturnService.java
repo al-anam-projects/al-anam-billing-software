@@ -32,7 +32,9 @@ import java.security.SecureRandom;
 import java.time.LocalDate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -56,10 +58,39 @@ public class SalesReturnService {
 
     public SalesReturnResponse createReturn(SalesReturnRequest request) {
 
-        // 1. FETCH ORIGINAL INVOICE
+        if (request == null) {
+            throw new IllegalArgumentException("Return request is required");
+        }
+
+        if (request.getInvoiceNumber() == null
+                || request.getInvoiceNumber().isBlank()) {
+            throw new IllegalArgumentException("Invoice number is required");
+        }
+
+        if (request.getReturnDate() == null) {
+            throw new IllegalArgumentException("Return date is required");
+        }
+
+        if (request.getReturnReason() == null
+                || request.getReturnReason().isBlank()) {
+            throw new IllegalArgumentException("Return reason is required");
+        }
+
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one return item is required"
+            );
+        }
+
+
+        // ==========================================
+        // 1. FIND AND LOCK ORIGINAL INVOICE
+        // ==========================================
 
         SalesInvoice invoice = salesInvoiceRepository
-                .findByInvoiceNumber(request.getInvoiceNumber())
+                .findByInvoiceNumberForUpdate(
+                        request.getInvoiceNumber().trim()
+                )
                 .orElseThrow(() ->
                         new EntityNotFoundException("Sales invoice not found")
                 );
@@ -70,57 +101,132 @@ public class SalesReturnService {
             );
         }
 
-        // 2. CREATE RETURN ENTITY
+
+        // ==========================================
+        // 2. GET ORIGINAL INVOICE TOTAL
+        // ==========================================
+
+        // Original invoice amount must never change.
+
+        BigDecimal originalGrandTotal = safeAmount(
+                invoice.getGrandTotal()
+        );
+
+        if (originalGrandTotal.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Original invoice total must be greater than zero"
+            );
+        }
+
+
+        // ==========================================
+        // 3. CALCULATE PREVIOUS RETURN AMOUNT
+        // ==========================================
+
+        BigDecimal previousReturnedAmount = salesReturnRepository
+                .findBySalesInvoiceIdOrderByReturnDateDesc(invoice.getId())
+                .stream()
+                .filter(salesReturn ->
+                        salesReturn.getReturnStatus() != null
+                                && "RETURNED".equalsIgnoreCase(
+                                salesReturn.getReturnStatus()
+                        )
+                )
+                .map(salesReturn ->
+                        safeAmount(salesReturn.getTotalReturnAmount())
+                )
+                .reduce(ZERO, BigDecimal::add);
+
+        previousReturnedAmount = safeAmount(previousReturnedAmount);
+
+
+        // ==========================================
+        // 4. CALCULATE REMAINING RETURNABLE AMOUNT
+        // ==========================================
+
+        BigDecimal remainingReturnableAmount = originalGrandTotal
+                .subtract(previousReturnedAmount)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (remainingReturnableAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "This invoice has already reached its maximum return amount."
+            );
+        }
+
+
+        // ==========================================
+        // 5. CREATE RETURN HEADER
+        // ==========================================
 
         SalesReturn salesReturn = new SalesReturn();
 
         salesReturn.setReturnNumber(generateReturnNumber());
         salesReturn.setSalesInvoice(invoice);
-        salesReturn.setReturnDate(LocalDate.now());
-
-        salesReturn.setReturnReason(request.getReturnReason());
-
-        salesReturn.setReturnDescription(
-                request.getReturnDescription()
-        );
-
-        salesReturn.setRefundMethod(request.getRefundMethod());
-
-        salesReturn.setRefundReference(request.getRefundReference());
-
+        salesReturn.setReturnDate(request.getReturnDate());
+        salesReturn.setReturnReason(request.getReturnReason().trim());
+        salesReturn.setReturnDescription(request.getReturnDescription());
         salesReturn.setNotes(request.getNotes());
+        salesReturn.setReturnStatus("RETURNED");
 
 
-        // 3. CALCULATE RETURN ITEMS
+        // ==========================================
+        // 6. PREPARE RETURN ITEMS
+        // ==========================================
 
         List<SalesReturnItem> returnItems = new ArrayList<>();
 
-        BigDecimal totalTaxableAmount = ZERO;
+        BigDecimal totalReturnAmount = ZERO;
+
+        Map<Long, BigDecimal> requestedQuantities = new HashMap<>();
 
         for (SalesReturnItemRequest itemRequest : request.getItems()) {
 
-            if (itemRequest.getReturnQuantity() == null
-                    || itemRequest.getReturnQuantity()
-                    .compareTo(BigDecimal.ZERO) <= 0) {
+            if (itemRequest == null) {
+                throw new IllegalArgumentException("Invalid return item");
+            }
 
+            if (itemRequest.getSalesInvoiceItemId() == null) {
+                throw new IllegalArgumentException(
+                        "Sales invoice item ID is required"
+                );
+            }
+
+            BigDecimal returnQuantity = itemRequest.getReturnQuantity();
+
+            if (returnQuantity == null
+                    || returnQuantity.compareTo(BigDecimal.ZERO) <= 0) {
                 throw new IllegalArgumentException(
                         "Return quantity must be greater than zero"
                 );
             }
 
-            // FIND ORIGINAL INVOICE ITEM
+            returnQuantity = returnQuantity.setScale(
+                    3,
+                    RoundingMode.HALF_UP
+            );
 
-            SalesInvoiceItem invoiceItem =
-                    salesInvoiceItemRepository
-                            .findByIdAndSalesInvoiceId(
-                                    itemRequest.getSalesInvoiceItemId(),
-                                    invoice.getId()
+            if (returnQuantity.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException(
+                        "Return quantity must be greater than zero"
+                );
+            }
+
+
+            // ==========================================
+            // 7. FIND ITEM UNDER ORIGINAL INVOICE
+            // ==========================================
+
+            SalesInvoiceItem invoiceItem = salesInvoiceItemRepository
+                    .findByIdAndSalesInvoiceId(
+                            itemRequest.getSalesInvoiceItemId(),
+                            invoice.getId()
+                    )
+                    .orElseThrow(() ->
+                            new EntityNotFoundException(
+                                    "Invoice item not found in this invoice"
                             )
-                            .orElseThrow(() ->
-                                    new EntityNotFoundException(
-                                            "Invoice item not found in this invoice"
-                                    )
-                            );
+                    );
 
             BigDecimal originalQuantity = invoiceItem.getQuantity();
 
@@ -131,24 +237,47 @@ public class SalesReturnService {
                 );
             }
 
-            // CHECK PREVIOUSLY RETURNED QUANTITY
+            originalQuantity = originalQuantity.setScale(
+                    3,
+                    RoundingMode.HALF_UP
+            );
+
+
+            // ==========================================
+            // 8. CHECK PREVIOUSLY RETURNED QUANTITY
+            // ==========================================
 
             BigDecimal alreadyReturned = salesReturnItemRepository
                     .findBySalesInvoiceItemId(invoiceItem.getId())
                     .stream()
+                    .filter(item -> item.getSalesReturn() != null)
                     .filter(item ->
-                            item.getSalesReturn() != null
-                                    && !"CANCELLED".equalsIgnoreCase(
+                            "RETURNED".equalsIgnoreCase(
                                     item.getSalesReturn().getReturnStatus()
                             )
                     )
                     .map(SalesReturnItem::getReturnQuantity)
+                    .filter(quantity -> quantity != null)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            BigDecimal availableQuantity = originalQuantity
-                    .subtract(alreadyReturned);
+            alreadyReturned = alreadyReturned.setScale(
+                    3,
+                    RoundingMode.HALF_UP
+            );
 
-            BigDecimal returnQuantity = itemRequest.getReturnQuantity();
+            BigDecimal requestedBefore = requestedQuantities
+                    .getOrDefault(
+                            invoiceItem.getId(),
+                            BigDecimal.ZERO
+                    );
+
+            BigDecimal availableQuantity = originalQuantity
+                    .subtract(alreadyReturned)
+                    .subtract(requestedBefore);
+
+            if (availableQuantity.compareTo(BigDecimal.ZERO) < 0) {
+                availableQuantity = BigDecimal.ZERO;
+            }
 
             if (returnQuantity.compareTo(availableQuantity) > 0) {
                 throw new IllegalArgumentException(
@@ -159,150 +288,183 @@ public class SalesReturnService {
                 );
             }
 
-            // CALCULATE ORIGINAL NET UNIT PRICE AFTER DISCOUNT
+            requestedQuantities.put(
+                    invoiceItem.getId(),
+                    requestedBefore.add(returnQuantity)
+            );
 
-            BigDecimal originalTaxableAmount =
-                    invoiceItem.getTaxableAmount();
 
-            BigDecimal netUnitPrice = originalTaxableAmount
-                    .divide(originalQuantity, 8, RoundingMode.HALF_UP);
+            // ==========================================
+            // 9. USE ORIGINAL INVOICE UNIT PRICE
+            // ==========================================
 
-            // CALCULATE RETURN TAXABLE AMOUNT
+            // Never trust the frontend-sent return price.
 
-            BigDecimal returnTaxableAmount = netUnitPrice
+            BigDecimal returnUnitPrice = safeAmount(
+                    invoiceItem.getUnitPrice()
+            );
+
+            if (returnUnitPrice.compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalStateException(
+                        "Invalid original invoice item price"
+                );
+            }
+
+            // No GST and no additional discount deduction.
+
+            BigDecimal returnAmount = returnUnitPrice
                     .multiply(returnQuantity)
                     .setScale(2, RoundingMode.HALF_UP);
 
-            // CALCULATE RETURN DISCOUNT
 
-            BigDecimal originalDiscount =
-                    invoiceItem.getDiscountAmount() != null
-                            ? invoiceItem.getDiscountAmount()
-                            : ZERO;
-
-            BigDecimal originalDiscountPerUnit = originalDiscount
-                    .divide(originalQuantity, 8, RoundingMode.HALF_UP);
-
-            BigDecimal returnDiscount = originalDiscountPerUnit
-                    .multiply(returnQuantity)
-                    .setScale(2, RoundingMode.HALF_UP);
-
-            // CREATE RETURN ITEM
+            // ==========================================
+            // 10. CREATE RETURN ITEM
+            // ==========================================
 
             SalesReturnItem returnItem = new SalesReturnItem();
 
             returnItem.setSalesReturn(salesReturn);
-
             returnItem.setSalesInvoiceItem(invoiceItem);
 
             returnItem.setProductName(invoiceItem.getProductName());
-
             returnItem.setVariantName(invoiceItem.getVariantName());
-
             returnItem.setSku(invoiceItem.getSku());
 
             returnItem.setReturnQuantity(returnQuantity);
 
-            returnItem.setUnitPrice(invoiceItem.getUnitPrice());
+            returnItem.setUnitPrice(returnUnitPrice);
+            returnItem.setReturnUnitPrice(returnUnitPrice);
 
-            returnItem.setDiscountAmount(returnDiscount);
+            returnItem.setDiscountAmount(ZERO);
 
-            returnItem.setTaxableAmount(returnTaxableAmount);
+            returnItem.setTaxableAmount(returnAmount);
 
-            returnItem.setReturnTotal(returnTaxableAmount);
+            // GST is zero for returns in the current return calculation.
+
+            returnItem.setCgstAmount(ZERO);
+            returnItem.setSgstAmount(ZERO);
+            returnItem.setIgstAmount(ZERO);
+            returnItem.setTotalTaxAmount(ZERO);
+
+            returnItem.setReturnTotal(returnAmount);
 
             returnItem.setItemCondition(itemRequest.getItemCondition());
-
             returnItem.setNotes(itemRequest.getNotes());
 
             returnItems.add(returnItem);
 
-            totalTaxableAmount = totalTaxableAmount
-                    .add(returnTaxableAmount);
+            totalReturnAmount = totalReturnAmount.add(returnAmount);
         }
 
 
-        // 4. CALCULATE RETURN GST PROPORTIONALLY
+        // ==========================================
+        // 11. CHECK CUMULATIVE RETURN AMOUNT
+        // ==========================================
 
-        totalTaxableAmount = totalTaxableAmount
-                .setScale(2, RoundingMode.HALF_UP);
+        totalReturnAmount = safeAmount(totalReturnAmount);
 
-        BigDecimal cgstAmount = ZERO;
-        BigDecimal sgstAmount = ZERO;
-        BigDecimal igstAmount = ZERO;
-        BigDecimal totalTaxAmount = ZERO;
-
-        BigDecimal invoiceTaxableAmount =
-                invoice.getTotalTaxableAmount() != null
-                        ? invoice.getTotalTaxableAmount()
-                        : ZERO;
-
-        if (Boolean.TRUE.equals(invoice.getGstEnabled())
-                && invoiceTaxableAmount.compareTo(BigDecimal.ZERO) > 0) {
-
-            cgstAmount = invoice.getCgstAmount()
-                    .multiply(totalTaxableAmount)
-                    .divide(invoiceTaxableAmount, 2,
-                            RoundingMode.HALF_UP);
-
-            sgstAmount = invoice.getSgstAmount()
-                    .multiply(totalTaxableAmount)
-                    .divide(invoiceTaxableAmount, 2,
-                            RoundingMode.HALF_UP);
-
-            igstAmount = invoice.getIgstAmount()
-                    .multiply(totalTaxableAmount)
-                    .divide(invoiceTaxableAmount, 2,
-                            RoundingMode.HALF_UP);
-
-            totalTaxAmount = cgstAmount
-                    .add(sgstAmount)
-                    .add(igstAmount);
+        if (totalReturnAmount.compareTo(remainingReturnableAmount) > 0) {
+            throw new IllegalArgumentException(
+                    "Return amount exceeds the remaining returnable amount. "
+                            + "Original invoice total: " + originalGrandTotal
+                            + ", Previous returns: " + previousReturnedAmount
+                            + ", Remaining returnable amount: "
+                            + remainingReturnableAmount
+                            + ", New return amount: " + totalReturnAmount
+            );
         }
 
 
-        // 5. CALCULATE REFUND AMOUNT
+        // ==========================================
+        // 12. SET RETURN HEADER TOTALS
+        // ==========================================
 
-        BigDecimal returnAmount = totalTaxableAmount
-                .add(totalTaxAmount)
-                .setScale(2, RoundingMode.HALF_UP);
+        salesReturn.setTotalTaxableAmount(totalReturnAmount);
+        salesReturn.setTotalReturnAmount(totalReturnAmount);
 
+        salesReturn.setCgstAmount(ZERO);
+        salesReturn.setSgstAmount(ZERO);
+        salesReturn.setIgstAmount(ZERO);
+        salesReturn.setTotalTaxAmount(ZERO);
 
-        // 6. SET RETURN TOTALS
-
-        salesReturn.setTotalTaxableAmount(totalTaxableAmount);
-
-        salesReturn.setCgstAmount(cgstAmount);
-
-        salesReturn.setSgstAmount(sgstAmount);
-
-        salesReturn.setIgstAmount(igstAmount);
-
-        salesReturn.setTotalTaxAmount(totalTaxAmount);
-
-        salesReturn.setTotalReturnAmount(returnAmount);
-
-        salesReturn.setRefundAmount(returnAmount);
-
-        salesReturn.setReturnStatus("COMPLETED");
+        salesReturn.setReturnStatus("RETURNED");
 
 
-        // 7. SAVE RETURN
+        // ==========================================
+        // 13. SAVE RETURN HEADER AND ITEMS
+        // ==========================================
 
         SalesReturn savedReturn = salesReturnRepository.save(salesReturn);
 
-
-        // 8. SAVE RETURN ITEMS
-
         for (SalesReturnItem item : returnItems) {
-
             item.setSalesReturn(savedReturn);
-
-            salesReturnItemRepository.save(item);
         }
 
+        salesReturnItemRepository.saveAll(returnItems);
 
-        // 9. RETURN RESPONSE
+
+        // ==========================================
+        // 14. UPDATE ORIGINAL INVOICE RETURN SUMMARY
+        // ==========================================
+
+        BigDecimal newTotalReturnedAmount = previousReturnedAmount
+                .add(totalReturnAmount)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal newAdjustedGrandTotal = originalGrandTotal
+                .subtract(newTotalReturnedAmount)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        invoice.setTotalReturnedAmount(newTotalReturnedAmount);
+
+        // Original grandTotal is NOT changed.
+
+        invoice.setAdjustedGrandTotal(newAdjustedGrandTotal);
+
+
+        // ==========================================
+        // 15. RECALCULATE CUSTOMER BALANCE
+        // ==========================================
+
+        BigDecimal totalPaid = safeAmount(invoice.getTotalPaid());
+
+        BigDecimal balanceDue = newAdjustedGrandTotal
+                .subtract(totalPaid)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        // Do not store a negative outstanding balance.
+        // Excess payment needs a separate customer-credit/refund ledger.
+
+        if (balanceDue.compareTo(BigDecimal.ZERO) < 0) {
+            balanceDue = ZERO;
+        }
+
+        invoice.setBalanceDue(balanceDue);
+
+
+        // ==========================================
+        // 16. UPDATE PAYMENT STATUS
+        // ==========================================
+
+        if (totalPaid.compareTo(BigDecimal.ZERO) <= 0) {
+
+            invoice.setPaymentStatus("UNPAID");
+
+        } else if (balanceDue.compareTo(BigDecimal.ZERO) == 0) {
+
+            invoice.setPaymentStatus("PAID");
+
+        } else {
+
+            invoice.setPaymentStatus("PARTIALLY_PAID");
+        }
+
+        salesInvoiceRepository.save(invoice);
+
+
+        // ==========================================
+        // 17. RETURN RESPONSE
+        // ==========================================
 
         return mapToResponse(savedReturn);
     }
@@ -315,6 +477,10 @@ public class SalesReturnService {
     @Transactional(readOnly = true)
     public SalesReturnResponse getReturnById(Long returnId) {
 
+        if (returnId == null) {
+            throw new IllegalArgumentException("Return ID is required");
+        }
+
         SalesReturn salesReturn = salesReturnRepository
                 .findById(returnId)
                 .orElseThrow(() ->
@@ -326,13 +492,30 @@ public class SalesReturnService {
 
 
     // ==========================================
+    // GET ALL RETURNS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<SalesReturnResponse> getAllReturns() {
+
+        return salesReturnRepository
+                .findAllByOrderByReturnDateDesc()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+
+    // ==========================================
     // GET RETURNS BY INVOICE ID
     // ==========================================
 
     @Transactional(readOnly = true)
-    public List<SalesReturnResponse> getReturnsByInvoiceId(
-            Long invoiceId
-    ) {
+    public List<SalesReturnResponse> getReturnsByInvoiceId(Long invoiceId) {
+
+        if (invoiceId == null) {
+            throw new IllegalArgumentException("Invoice ID is required");
+        }
 
         salesInvoiceRepository.findById(invoiceId)
                 .orElseThrow(() ->
@@ -372,71 +555,55 @@ public class SalesReturnService {
 
 
     // ==========================================
+    // SAFE BIG DECIMAL
+    // ==========================================
+
+    private BigDecimal safeAmount(BigDecimal amount) {
+
+        if (amount == null) {
+            return ZERO;
+        }
+
+        return amount.setScale(2, RoundingMode.HALF_UP);
+    }
+
+
+    // ==========================================
     // MAP RETURN ENTITY TO RESPONSE
     // ==========================================
 
-    private SalesReturnResponse mapToResponse(
-            SalesReturn salesReturn
-    ) {
+    private SalesReturnResponse mapToResponse(SalesReturn salesReturn) {
 
         SalesReturnResponse response = new SalesReturnResponse();
 
         response.setId(salesReturn.getId());
-
         response.setReturnNumber(salesReturn.getReturnNumber());
-
-        response.setSalesInvoiceId(
-                salesReturn.getSalesInvoice().getId()
-        );
-
-        response.setInvoiceNumber(
-                salesReturn.getSalesInvoice().getInvoiceNumber()
-        );
-
-        response.setCustomerName(
-                salesReturn.getSalesInvoice().getCustomerName()
-        );
-
         response.setReturnDate(salesReturn.getReturnDate());
+        response.setReturnStatus(salesReturn.getReturnStatus());
+
+        SalesInvoice invoice = salesReturn.getSalesInvoice();
+
+        response.setSalesInvoiceId(invoice.getId());
+        response.setInvoiceNumber(invoice.getInvoiceNumber());
+        response.setInvoiceDate(invoice.getInvoiceDate());
+        response.setCustomerName(invoice.getCustomerName());
 
         response.setReturnReason(salesReturn.getReturnReason());
-
-        response.setReturnDescription(
-                salesReturn.getReturnDescription()
-        );
-
-        response.setTotalReturnAmount(
-                salesReturn.getTotalReturnAmount()
-        );
+        response.setReturnDescription(salesReturn.getReturnDescription());
+        response.setNotes(salesReturn.getNotes());
 
         response.setTotalTaxableAmount(
                 salesReturn.getTotalTaxableAmount()
         );
 
-        response.setCgstAmount(salesReturn.getCgstAmount());
+        response.setCgstAmount(ZERO);
+        response.setSgstAmount(ZERO);
+        response.setIgstAmount(ZERO);
+        response.setTotalTaxAmount(ZERO);
 
-        response.setSgstAmount(salesReturn.getSgstAmount());
-
-        response.setIgstAmount(salesReturn.getIgstAmount());
-
-        response.setTotalTaxAmount(
-                salesReturn.getTotalTaxAmount()
+        response.setTotalReturnAmount(
+                salesReturn.getTotalReturnAmount()
         );
-
-        response.setRefundAmount(salesReturn.getRefundAmount());
-
-        response.setRefundMethod(salesReturn.getRefundMethod());
-
-        response.setRefundReference(
-                salesReturn.getRefundReference()
-        );
-
-        response.setReturnStatus(salesReturn.getReturnStatus());
-
-        response.setNotes(salesReturn.getNotes());
-
-
-        // RETURN ITEMS
 
         List<SalesReturnItemResponse> itemResponses =
                 salesReturnItemRepository
@@ -448,7 +615,6 @@ public class SalesReturnService {
         response.setItems(itemResponses);
 
         response.setCreatedAt(salesReturn.getCreatedAt());
-
         response.setUpdatedAt(salesReturn.getUpdatedAt());
 
         return response;
@@ -472,30 +638,32 @@ public class SalesReturnService {
                 item.getSalesInvoiceItem().getId()
         );
 
-        // PRODUCT ID IS FETCHED THROUGH SALES INVOICE ITEM
-
         response.setProductId(
-                item.getSalesInvoiceItem().getProduct().getId()
+                item.getSalesInvoiceItem().getProduct() != null
+                        ? item.getSalesInvoiceItem().getProduct().getId()
+                        : null
         );
 
         response.setProductName(item.getProductName());
-
         response.setVariantName(item.getVariantName());
-
         response.setSku(item.getSku());
 
         response.setReturnQuantity(item.getReturnQuantity());
 
         response.setUnitPrice(item.getUnitPrice());
+        response.setReturnUnitPrice(item.getReturnUnitPrice());
 
         response.setDiscountAmount(item.getDiscountAmount());
-
         response.setTaxableAmount(item.getTaxableAmount());
+
+        response.setCgstAmount(ZERO);
+        response.setSgstAmount(ZERO);
+        response.setIgstAmount(ZERO);
+        response.setTotalTaxAmount(ZERO);
 
         response.setReturnTotal(item.getReturnTotal());
 
         response.setItemCondition(item.getItemCondition());
-
         response.setNotes(item.getNotes());
 
         return response;

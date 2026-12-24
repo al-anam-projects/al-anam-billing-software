@@ -1,5 +1,5 @@
 
-package org.example.backend.supplier.controller;
+        package org.example.backend.supplier.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -7,18 +7,23 @@ import lombok.RequiredArgsConstructor;
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillRequest;
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillUpdateRequest;
 import org.example.backend.supplier.dto.SupplierBill.SupplierBillResponse;
+
 import org.example.backend.supplier.service.SupplierBillService;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/api/supplier-bills")
+@RequestMapping("/api/alanam-billing/supplier-bills")
 @RequiredArgsConstructor
 @Validated
 public class SupplierBillController {
@@ -40,12 +45,19 @@ public class SupplierBillController {
     }
 
 
-    // GET ALL SUPPLIER BILLS
+    // GET ALL SUPPLIER BILLS WITH PAGINATION
     @GetMapping
-    public ResponseEntity<List<SupplierBillResponse>> getAllSupplierBills() {
+    public ResponseEntity<Page<SupplierBillResponse>> getAllSupplierBills(
+
+            @PageableDefault(
+                    size = 10,
+                    sort = "purchaseDate",
+                    direction = Sort.Direction.DESC
+            )
+            Pageable pageable) {
 
         return ResponseEntity.ok(
-                supplierBillService.getAllSupplierBills()
+                supplierBillService.getAllSupplierBills(pageable)
         );
     }
 
@@ -61,13 +73,46 @@ public class SupplierBillController {
     }
 
 
-    // GET BILLS BY SUPPLIER ID
+    // GET BILLS BY SUPPLIER ID WITH PAGINATION
     @GetMapping("/supplier/{supplierId}")
-    public ResponseEntity<List<SupplierBillResponse>> getBillsBySupplier(
-            @PathVariable Long supplierId) {
+    public ResponseEntity<Page<SupplierBillResponse>> getBillsBySupplier(
+
+            @PathVariable Long supplierId,
+
+            @PageableDefault(
+                    size = 10,
+                    sort = "purchaseDate",
+                    direction = Sort.Direction.DESC
+            )
+            Pageable pageable) {
 
         return ResponseEntity.ok(
-                supplierBillService.getBillsBySupplier(supplierId)
+                supplierBillService.getBillsBySupplier(
+                        supplierId,
+                        pageable
+                )
+        );
+    }
+
+
+    // SEARCH BILLS BY INVOICE NUMBER WITH PAGINATION
+    @GetMapping("/search")
+    public ResponseEntity<Page<SupplierBillResponse>> searchSupplierBills(
+
+            @RequestParam String invoiceNumber,
+
+            @PageableDefault(
+                    size = 10,
+                    sort = "purchaseDate",
+                    direction = Sort.Direction.DESC
+            )
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                supplierBillService.searchSupplierBills(
+                        invoiceNumber,
+                        pageable
+                )
         );
     }
 

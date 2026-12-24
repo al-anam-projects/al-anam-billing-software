@@ -19,9 +19,16 @@ public class SalesInvoiceItemRequest {
     private Long productId;
 
     @NotNull(message = "Quantity is required")
-    @DecimalMin(value = "0.001", message = "Quantity must be greater than zero")
+    @DecimalMin(
+            value = "0.001",
+            message = "Quantity must be greater than zero"
+    )
     private BigDecimal quantity;
 
-    @DecimalMin(value = "0.00", message = "Discount cannot be negative")
+    @NotNull(message = "Discount amount is required")
+    @DecimalMin(
+            value = "0.00",
+            message = "Discount cannot be negative"
+    )
     private BigDecimal discountAmount = BigDecimal.ZERO;
 }

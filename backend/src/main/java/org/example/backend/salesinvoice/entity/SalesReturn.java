@@ -2,127 +2,232 @@
 package org.example.backend.salesinvoice.entity;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
+import org.example.backend.salesinvoice.entity.SalesInvoice;
 
 @Entity
 @Table(
         name = "sales_returns",
-        schema = "sales_invoice",
-        indexes = {
-                @Index(name = "idx_sales_return_invoice", columnList = "sales_invoice_id"),
-                @Index(name = "idx_sales_return_date", columnList = "return_date")
-        }
+        schema = "sales_invoice"
 )
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class SalesReturn {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ORIGINAL INVOICE
-
+    // Original Sales Invoice
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_invoice_id", nullable = false)
+    @JoinColumn(
+            name = "sales_invoice_id",
+            nullable = false
+    )
     private SalesInvoice salesInvoice;
 
-    // RETURN IDENTIFICATION
-
-    @Column(nullable = false, unique = true, length = 40)
+    @Column(
+            name = "return_number",
+            nullable = false,
+            unique = true
+    )
     private String returnNumber;
 
-    @Column(nullable = false)
+    @Column(
+            name = "return_date",
+            nullable = false
+    )
     private LocalDate returnDate;
 
-    // RETURN REASON
-
-    @Column(nullable = false, length = 50)
+    @Column(
+            name = "return_reason",
+            nullable = false
+    )
     private String returnReason;
 
-    @Column(length = 500)
+    @Column(name = "return_description")
     private String returnDescription;
 
-    // RETURN AMOUNTS
-
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal totalReturnAmount = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 12, scale = 2)
+    // Return amounts
+    @Column(
+            name = "total_taxable_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal totalTaxableAmount = BigDecimal.ZERO;
 
-    // INVOICE-LEVEL GST REVERSAL
-
-    @Column(nullable = false, precision = 12, scale = 2)
+    // GST is always zero for Sales Returns
+    @Column(
+            name = "cgst_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal cgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(
+            name = "sgst_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal sgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(
+            name = "igst_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal igstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(
+            name = "total_tax_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal totalTaxAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(
+            name = "total_return_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
+    private BigDecimal totalReturnAmount = BigDecimal.ZERO;
+
+    // Refund details
+    @Column(
+            name = "refund_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal refundAmount = BigDecimal.ZERO;
 
-    // REFUND METHOD
+    @Column(
+            name = "refund_paid_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
+    private BigDecimal refundPaidAmount = BigDecimal.ZERO;
 
-    @Column(length = 30)
+    @Column(name = "refund_method")
     private String refundMethod;
 
-    // CASH / UPI / BANK_TRANSFER / CREDIT_NOTE / REPLACEMENT
-
-    @Column(length = 150)
+    @Column(name = "refund_reference")
     private String refundReference;
 
-    // RETURN STATUS
+    // Customer balance adjustment
+    @Column(
+            name = "amount_adjusted_against_balance",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
+    private BigDecimal amountAdjustedAgainstBalance = BigDecimal.ZERO;
 
-    @Column(nullable = false, length = 30)
-    private String returnStatus = "PENDING";
+    @Column(
+            name = "excess_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )
+    private BigDecimal excessAmount = BigDecimal.ZERO;
 
-    // PENDING / APPROVED / REJECTED / COMPLETED
+    @Column(name = "excess_treatment")
+    private String excessTreatment;
 
-    // NOTES
+    // Return status
+    @Column(
+            name = "return_status",
+            nullable = false
+    )
+    private String returnStatus = "RETURNED";
 
-    @Column(length = 500)
+    @Column(name = "notes")
     private String notes;
 
-    // TIMESTAMPS
-
-    @Column(nullable = false, updatable = false)
+    // Timestamps
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private LocalDateTime createdAt;
 
-    @Column(nullable = false)
+    @Column(
+            name = "updated_at",
+            nullable = false
+    )
     private LocalDateTime updatedAt;
+
+    // Amount normalization
+    private BigDecimal zeroAmount() {
+        return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal normalizeAmount(BigDecimal amount) {
+        if (amount == null) {
+            return zeroAmount();
+        }
+
+        return amount.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private void normalizeAmounts() {
+
+        totalTaxableAmount = normalizeAmount(totalTaxableAmount);
+
+        // No GST on Sales Returns
+        cgstAmount = zeroAmount();
+        sgstAmount = zeroAmount();
+        igstAmount = zeroAmount();
+        totalTaxAmount = zeroAmount();
+
+        totalReturnAmount = normalizeAmount(totalReturnAmount);
+
+        // Refund and adjustment values remain zero
+        // until a separate refund/accounting workflow is implemented.
+        refundAmount = zeroAmount();
+        refundPaidAmount = zeroAmount();
+        amountAdjustedAgainstBalance = zeroAmount();
+        excessAmount = zeroAmount();
+    }
 
     @PrePersist
     protected void onCreate() {
 
         LocalDateTime now = LocalDateTime.now();
 
-        createdAt = now;
+        if (createdAt == null) {
+            createdAt = now;
+        }
+
         updatedAt = now;
 
-        if (returnDate == null) {
-            returnDate = LocalDate.now();
-        }
-
-        if (returnStatus == null) {
-            returnStatus = "PENDING";
-        }
+        normalizeAmounts();
     }
 
     @PreUpdate
     protected void onUpdate() {
+
         updatedAt = LocalDateTime.now();
+
+        normalizeAmounts();
     }
 }

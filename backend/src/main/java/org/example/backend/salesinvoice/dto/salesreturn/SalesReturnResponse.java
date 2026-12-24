@@ -17,69 +17,40 @@ public class SalesReturnResponse {
 
     private Long id;
 
+    // Return document information
     private String returnNumber;
-
-    private Long salesInvoiceId;
-
-    private String invoiceNumber;
-
-    private String customerName;
-
     private LocalDate returnDate;
-
-    private String returnReason;
-
-    private String returnDescription;
-
-
-    // RETURN TOTALS
-
-    private BigDecimal totalReturnAmount;
-
-    private BigDecimal totalTaxableAmount;
-
-
-    // INVOICE-LEVEL GST REVERSAL
-
-    private BigDecimal cgstAmount;
-
-    private BigDecimal sgstAmount;
-
-    private BigDecimal igstAmount;
-
-    private BigDecimal totalTaxAmount;
-
-
-    // REFUND AMOUNT
-
-    private BigDecimal refundAmount;
-
-
-    // REFUND DETAILS
-
-    private String refundMethod;
-
-    private String refundReference;
-
-
-    // STATUS
-
     private String returnStatus;
 
+    // Original invoice information
+    private Long salesInvoiceId;
+    private String invoiceNumber;
+    private LocalDate invoiceDate;
 
-    // NOTES
+    // Customer information
+    private String customerName;
 
+    // Return description
+    private String returnReason;
+    private String returnDescription;
     private String notes;
 
+    // Returned product totals
+    private BigDecimal totalTaxableAmount;
 
-    // RETURNED PRODUCTS
+    // GST amounts
+    private BigDecimal cgstAmount;
+    private BigDecimal sgstAmount;
+    private BigDecimal igstAmount;
+    private BigDecimal totalTaxAmount;
 
+    // Final return document amount including GST
+    private BigDecimal totalReturnAmount;
+
+    // Returned product details
     private List<SalesReturnItemResponse> items;
 
-
-    // TIMESTAMPS
-
+    // Timestamps
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 }

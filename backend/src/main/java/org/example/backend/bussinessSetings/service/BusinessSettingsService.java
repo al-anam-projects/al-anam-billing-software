@@ -1,21 +1,20 @@
 
 package org.example.backend.bussinessSetings.service;
 
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
-
 import lombok.RequiredArgsConstructor;
-
 
 import org.example.backend.bussinessSetings.dto.BusinessSettingsRequest;
 import org.example.backend.bussinessSetings.dto.BusinessSettingsResponse;
 import org.example.backend.bussinessSetings.entity.BusinessSettings;
 import org.example.backend.bussinessSetings.repo.BusinessSettingsRepository;
+import org.example.backend.config.CloudinaryService;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.Map;
 
 @Service
@@ -23,18 +22,18 @@ import java.util.Map;
 public class BusinessSettingsService {
 
     private final BusinessSettingsRepository repository;
-    private final Cloudinary cloudinary;
+    private final CloudinaryService cloudinaryService;
 
-
-    // CREATE BUSINESS SETTINGS
-
+    // CREATE BUSINESS PROFILE - FIRST TIME ONLY
     @Transactional
     public BusinessSettingsResponse createBusinessSettings(
             BusinessSettingsRequest request) {
 
-        if (repository.existsByStatusTrue()) {
-            throw new RuntimeException(
-                    "An active business settings profile already exists"
+        // Prevent creating another business profile
+        if (repository.count() > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Business profile already exists. Please update it."
             );
         }
 
@@ -49,178 +48,132 @@ public class BusinessSettingsService {
         return mapToResponse(saved);
     }
 
-
-    // GET ALL BUSINESS SETTINGS
-
-    public List<BusinessSettingsResponse> getAllBusinessSettings() {
-
-        return repository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
-
-
-    // GET ACTIVE BUSINESS SETTINGS
-
+    // GET ACTIVE BUSINESS PROFILE
+    @Transactional(readOnly = true)
     public BusinessSettingsResponse getActiveBusinessSettings() {
 
         BusinessSettings settings = repository.findFirstByStatusTrue()
-                .orElseThrow(() -> new RuntimeException(
-                        "Active business settings not found"
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Business profile not found. Please create it first."
                 ));
 
         return mapToResponse(settings);
     }
 
-
-    // GET BUSINESS SETTINGS BY ID
-
-    public BusinessSettingsResponse getBusinessSettingsById(Long id) {
-
-        BusinessSettings settings = getSettingsById(id);
-
-        return mapToResponse(settings);
-    }
-
-
-    // UPDATE BUSINESS SETTINGS
-
+    // UPDATE EXISTING BUSINESS PROFILE
     @Transactional
     public BusinessSettingsResponse updateBusinessSettings(
-            Long id,
             BusinessSettingsRequest request) {
 
-        BusinessSettings settings = getSettingsById(id);
+        BusinessSettings settings = repository.findFirstByOrderByIdAsc()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Business profile not found. Please create it first."
+                ));
 
         mapRequestToEntity(request, settings);
+
+        settings.setStatus(true);
 
         BusinessSettings updated = repository.save(settings);
 
         return mapToResponse(updated);
     }
 
-
-    // UPLOAD BUSINESS LOGO TO CLOUDINARY
-
+    // UPLOAD OR REPLACE BUSINESS LOGO
     @Transactional
     public BusinessSettingsResponse uploadBusinessLogo(
-            Long id,
             MultipartFile file) {
 
-        BusinessSettings settings = getSettingsById(id);
+        BusinessSettings settings = getExistingBusiness();
 
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("Please select a logo image");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please select a logo image"
+            );
         }
 
         String contentType = file.getContentType();
 
-        if (contentType == null || !contentType.startsWith("image/")) {
-            throw new RuntimeException("Only image files are allowed");
+        if (contentType == null ||
+                !contentType.startsWith("image/")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only image files are allowed"
+            );
         }
 
-        try {
+        String oldPublicId = settings.getLogoPublicId();
 
-            // Upload new logo
-
-            Map<?, ?> uploadResult = cloudinary.uploader().upload(
-                    file.getBytes(),
-                    ObjectUtils.asMap(
-                            "folder", "alanam-vylux/business-logos",
-                            "resource_type", "image"
-                    )
-            );
-
-            String newLogoUrl =
-                    uploadResult.get("secure_url").toString();
-
-            String newPublicId =
-                    uploadResult.get("public_id").toString();
-
-
-            // Keep old public ID temporarily
-
-            String oldPublicId = settings.getLogoPublicId();
-
-
-            // Save new logo details
-
-            settings.setLogoUrl(newLogoUrl);
-            settings.setLogoPublicId(newPublicId);
-
-            BusinessSettings updated = repository.save(settings);
-
-
-            // Delete old logo after successful upload and save
-
-            if (oldPublicId != null && !oldPublicId.isBlank()) {
-
-                cloudinary.uploader().destroy(
-                        oldPublicId,
-                        ObjectUtils.asMap("resource_type", "image")
+        // Upload new logo
+        Map<String, Object> uploadResult =
+                cloudinaryService.uploadImage(
+                        file,
+                        "alanam-vylux/business-logos"
                 );
-            }
 
-            return mapToResponse(updated);
-
-        } catch (Exception e) {
+        if (uploadResult == null ||
+                uploadResult.get("url") == null ||
+                uploadResult.get("publicId") == null) {
 
             throw new RuntimeException(
-                    "Failed to upload business logo: " + e.getMessage()
+                    "Business logo upload failed"
             );
         }
+
+        String newLogoUrl = uploadResult.get("url").toString();
+
+        String newPublicId =
+                uploadResult.get("publicId").toString();
+
+        // Update database with new logo
+        settings.setLogoUrl(newLogoUrl);
+        settings.setLogoPublicId(newPublicId);
+
+        BusinessSettings updated = repository.save(settings);
+
+        // Delete old logo after successful replacement
+        if (oldPublicId != null && !oldPublicId.isBlank()) {
+            cloudinaryService.deleteImage(oldPublicId);
+        }
+
+        return mapToResponse(updated);
     }
 
-
-    // DELETE BUSINESS LOGO
-
+    // DELETE BUSINESS LOGO ONLY
     @Transactional
-    public BusinessSettingsResponse deleteBusinessLogo(Long id) {
+    public BusinessSettingsResponse deleteBusinessLogo() {
 
-        BusinessSettings settings = getSettingsById(id);
+        BusinessSettings settings = getExistingBusiness();
 
         String publicId = settings.getLogoPublicId();
-
-        if (publicId != null && !publicId.isBlank()) {
-
-            try {
-
-                cloudinary.uploader().destroy(
-                        publicId,
-                        ObjectUtils.asMap("resource_type", "image")
-                );
-
-            } catch (Exception e) {
-
-                throw new RuntimeException(
-                        "Failed to delete business logo: " + e.getMessage()
-                );
-            }
-        }
 
         settings.setLogoUrl(null);
         settings.setLogoPublicId(null);
 
         BusinessSettings updated = repository.save(settings);
 
+        if (publicId != null && !publicId.isBlank()) {
+            cloudinaryService.deleteImage(publicId);
+        }
+
         return mapToResponse(updated);
     }
 
+    // GET EXISTING BUSINESS
+    private BusinessSettings getExistingBusiness() {
 
-    // GET ENTITY BY ID
-
-    private BusinessSettings getSettingsById(Long id) {
-
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Business settings not found with ID: " + id
+        return repository.findFirstByOrderByIdAsc()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Business profile not found. Please create it first."
                 ));
     }
 
-
     // MAP REQUEST TO ENTITY
-
     private void mapRequestToEntity(
             BusinessSettingsRequest request,
             BusinessSettings settings) {
@@ -236,27 +189,35 @@ public class BusinessSettingsService {
         settings.setPincode(request.getPincode());
 
         settings.setPhoneNumber(request.getPhoneNumber());
-        settings.setAlternatePhoneNumber(request.getAlternatePhoneNumber());
+        settings.setAlternatePhoneNumber(
+                request.getAlternatePhoneNumber()
+        );
         settings.setEmail(request.getEmail());
 
         settings.setGstNumber(request.getGstNumber());
-        settings.setGstRegistrationType(request.getGstRegistrationType());
+        settings.setGstRegistrationType(
+                request.getGstRegistrationType()
+        );
 
         settings.setBankName(request.getBankName());
-        settings.setAccountHolderName(request.getAccountHolderName());
+        settings.setAccountHolderName(
+                request.getAccountHolderName()
+        );
         settings.setAccountNumber(request.getAccountNumber());
         settings.setIfscCode(request.getIfscCode());
         settings.setBranchName(request.getBranchName());
         settings.setUpiId(request.getUpiId());
 
         settings.setInvoiceNotes(request.getInvoiceNotes());
-        settings.setTermsAndConditions(request.getTermsAndConditions());
-        settings.setAuthorizedPersonName(request.getAuthorizedPersonName());
+        settings.setTermsAndConditions(
+                request.getTermsAndConditions()
+        );
+        settings.setAuthorizedPersonName(
+                request.getAuthorizedPersonName()
+        );
     }
 
-
     // MAP ENTITY TO RESPONSE
-
     private BusinessSettingsResponse mapToResponse(
             BusinessSettings settings) {
 
@@ -289,7 +250,9 @@ public class BusinessSettingsService {
         response.setLogoUrl(settings.getLogoUrl());
 
         response.setBankName(settings.getBankName());
-        response.setAccountHolderName(settings.getAccountHolderName());
+        response.setAccountHolderName(
+                settings.getAccountHolderName()
+        );
         response.setAccountNumber(settings.getAccountNumber());
         response.setIfscCode(settings.getIfscCode());
         response.setBranchName(settings.getBranchName());

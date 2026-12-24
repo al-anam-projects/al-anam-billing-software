@@ -1,0 +1,355 @@
+
+/* =========================================
+   FORM CONTAINER
+========================================= */
+
+.formContainer {
+    width: 100%;
+    padding: 5px;
+    box-sizing: border-box;
+    color: var(--text-primary, #172b4d);
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.header h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-primary, #172b4d);
+}
+
+.header p {
+    margin: 0;
+    color: var(--text-muted, #8190a8);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.closeButton {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color, #e3eafa);
+    border-radius: 12px;
+    background: var(--input-bg, #f5f8ff);
+    font-size: 25px;
+    cursor: pointer;
+    color: var(--text-primary, #33496b);
+    box-shadow: 0 4px 12px rgba(60, 90, 140, 0.07);
+    transition: all 0.25s ease;
+}
+
+.closeButton:hover {
+    background: #ffe9e9;
+    color: #dc4444;
+    transform: rotate(90deg);
+}
+
+/* =========================================
+   FORM GRID
+========================================= */
+
+.formGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.formGroup label {
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--text-primary, #344767);
+    letter-spacing: 0.2px;
+}
+
+/* =========================================
+   INPUTS
+========================================= */
+
+.formGroup input,
+.formGroup textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid var(--border-color, #e0e8f5);
+    border-radius: 12px;
+    outline: none;
+    background: var(--input-bg, #f8faff);
+    color: var(--text-primary, #172b4d);
+    font-family: inherit;
+    font-size: 13px;
+    transition: all 0.25s ease;
+    box-shadow:
+        inset 0 1px 2px rgba(50, 80, 130, 0.025),
+        0 2px 5px rgba(50, 80, 130, 0.025);
+}
+
+.formGroup input::placeholder,
+.formGroup textarea::placeholder {
+    color: #a3afc2;
+    font-size: 12px;
+}
+
+.formGroup input:hover,
+.formGroup textarea:hover {
+    border-color: #b8cdf5;
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus {
+    border-color: #4d8cf5;
+    background: #ffffff;
+    box-shadow:
+        0 0 0 4px rgba(77, 140, 245, 0.12),
+        0 5px 14px rgba(77, 140, 245, 0.06);
+}
+
+.formGroup textarea {
+    resize: vertical;
+    min-height: 95px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   FULL WIDTH FIELD
+========================================= */
+
+.fullWidth {
+    grid-column: 1 / -1;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 13px;
+    margin-top: 30px;
+    padding-top: 21px;
+    border-top: 1px solid var(--border-color, #e7edf7);
+}
+
+/* =========================================
+   FOOTER BUTTONS
+========================================= */
+
+.cancelButton,
+.submitButton {
+    min-width: 115px;
+    padding: 12px 21px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 750;
+    transition: all 0.25s ease;
+}
+
+.cancelButton {
+    border: 1px solid var(--border-color, #dce5f2);
+    background: linear-gradient(145deg, #ffffff, #f1f5fc);
+    color: var(--text-primary, #40516c);
+    box-shadow: 0 4px 12px rgba(50, 80, 130, 0.06);
+}
+
+.cancelButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #eaf1ff;
+    border-color: #bfd3f8;
+}
+
+.submitButton {
+    border: none;
+    background: linear-gradient(135deg, #65a2ff, #2869e8);
+    color: #ffffff;
+    box-shadow:
+        0 7px 17px rgba(45, 105, 220, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.submitButton:hover:not(:disabled) {
+    background: linear-gradient(135deg, #4c91f8, #205bd2);
+    transform: translateY(-3px);
+    box-shadow: 0 11px 23px rgba(45, 105, 220, 0.3);
+}
+
+.submitButton:active:not(:disabled),
+.cancelButton:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.submitButton:disabled,
+.cancelButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.error {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff1f0, #ffe7e5);
+    border: 1px solid #ffd5d0;
+    color: #bd3932;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(210, 70, 60, 0.06);
+}
+
+/* =========================================
+   DARK THEME SUPPORT
+========================================= */
+
+:global(.dark) .formContainer {
+    color: #edf4ff;
+}
+
+:global(.dark) .header h2,
+:global(.dark) .formGroup label {
+    color: #edf4ff;
+}
+
+:global(.dark) .header p {
+    color: #9aacc8;
+}
+
+:global(.dark) .closeButton {
+    background: #1c2b43;
+    border-color: #2b3c57;
+    color: #dce9ff;
+}
+
+:global(.dark) .formGroup input,
+:global(.dark) .formGroup textarea {
+    background: #17253a;
+    color: #edf4ff;
+    border-color: #30415b;
+    box-shadow: none;
+}
+
+:global(.dark) .formGroup input::placeholder,
+:global(.dark) .formGroup textarea::placeholder {
+    color: #8092ad;
+}
+
+:global(.dark) .formGroup input:focus,
+:global(.dark) .formGroup textarea:focus {
+    background: #1b2c45;
+    border-color: #5795ff;
+    box-shadow: 0 0 0 4px rgba(87, 149, 255, 0.13);
+}
+
+:global(.dark) .footer {
+    border-top-color: #2b3c55;
+}
+
+:global(.dark) .cancelButton {
+    background: linear-gradient(145deg, #24344e, #1a2940);
+    color: #e1ebfa;
+    border-color: #344660;
+}
+
+:global(.dark) .error {
+    background: #3b2026;
+    border-color: #71343b;
+    color: #ffaaa5;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+    .formGrid {
+        gap: 17px;
+    }
+
+    .header h2 {
+        font-size: 21px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+    .formContainer {
+        padding: 2px;
+    }
+
+    .header {
+        margin-bottom: 22px;
+    }
+
+    .header h2 {
+        font-size: 20px;
+    }
+
+    .formGrid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .fullWidth {
+        grid-column: auto;
+    }
+
+    .formGroup input,
+    .formGroup textarea {
+        padding: 13px;
+    }
+
+    .footer {
+        flex-direction: column-reverse;
+        gap: 11px;
+        margin-top: 23px;
+    }
+
+    .footer button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

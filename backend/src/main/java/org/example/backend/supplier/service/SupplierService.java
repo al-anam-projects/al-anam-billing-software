@@ -1,5 +1,4 @@
-
-package org.example.backend.supplier.service;
+ package org.example.backend.supplier.service;
 
 import org.example.backend.supplier.entity.Supplier;
 import org.example.backend.supplier.entity.SupplierStatus;
@@ -9,10 +8,11 @@ import org.example.backend.supplier.dto.Supplier.SupplierResponse;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -21,6 +21,7 @@ import java.util.Locale;
 public class SupplierService {
 
     private final SupplierRepository supplierRepository;
+
 
     // CREATE SUPPLIER
     public SupplierResponse createSupplier(SupplierRequest request) {
@@ -52,15 +53,16 @@ public class SupplierService {
         return mapToResponse(savedSupplier);
     }
 
-    // GET ALL ACTIVE SUPPLIERS
-    @Transactional(readOnly = true)
-    public List<SupplierResponse> getAllSuppliers() {
 
-        return supplierRepository.findByStatus(SupplierStatus.ACTIVE)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+    // GET ALL SUPPLIERS WITH PAGINATION
+    // Includes ACTIVE + INACTIVE
+    @Transactional(readOnly = true)
+    public Page<SupplierResponse> getAllSuppliers(Pageable pageable) {
+
+        return supplierRepository.findAll(pageable)
+                .map(this::mapToResponse);
     }
+
 
     // GET SUPPLIER BY ID
     @Transactional(readOnly = true)
@@ -69,8 +71,12 @@ public class SupplierService {
         return mapToResponse(getSupplier(id));
     }
 
+
     // UPDATE SUPPLIER
-    public SupplierResponse updateSupplier(Long id, SupplierRequest request) {
+    public SupplierResponse updateSupplier(
+            Long id,
+            SupplierRequest request
+    ) {
 
         Supplier supplier = getSupplier(id);
 
@@ -98,6 +104,7 @@ public class SupplierService {
         return mapToResponse(updatedSupplier);
     }
 
+
     // TOGGLE SUPPLIER STATUS
     public SupplierResponse toggleSupplierStatus(Long id) {
 
@@ -114,21 +121,29 @@ public class SupplierService {
         return mapToResponse(updatedSupplier);
     }
 
-    // SEARCH ACTIVE SUPPLIERS BY NAME OR PHONE
+
+    // SEARCH ACTIVE SUPPLIERS WITH PAGINATION
     @Transactional(readOnly = true)
-    public List<SupplierResponse> searchSuppliers(String keyword) {
+    public Page<SupplierResponse> searchSuppliers(
+            String keyword,
+            Pageable pageable
+    ) {
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            throw new RuntimeException("Search keyword is required");
+        }
 
         return supplierRepository
                 .findByStatusAndSupplierNameContainingIgnoreCaseOrStatusAndPhoneNumberContaining(
                         SupplierStatus.ACTIVE,
-                        keyword,
+                        keyword.trim(),
                         SupplierStatus.ACTIVE,
-                        keyword
+                        keyword.trim(),
+                        pageable
                 )
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+                .map(this::mapToResponse);
     }
+
 
     // FIND SUPPLIER BY ID
     private Supplier getSupplier(Long id) {
@@ -139,6 +154,7 @@ public class SupplierService {
                                 "Supplier not found with ID: " + id
                         ));
     }
+
 
     // ENTITY TO RESPONSE DTO
     private SupplierResponse mapToResponse(Supplier supplier) {
@@ -163,6 +179,7 @@ public class SupplierService {
 
         return response;
     }
+
 
     // NORMALIZE GST NUMBER
     private String normalizeGst(String gstNumber) {
