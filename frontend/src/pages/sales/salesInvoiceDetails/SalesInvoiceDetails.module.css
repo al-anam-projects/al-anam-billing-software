@@ -447,7 +447,7 @@
     display: flex;
     justify-content: flex-end;
     margin-top: 65px;
-    padding-top: 0;
+    padding-top: 150;
     flex-shrink: 0;
 
     break-inside: avoid;
@@ -460,9 +460,9 @@
     justify-content: flex-end;
     align-items: center;
   
-    padding-top: 150px;
 
-    width: 350px;
+
+    width: 300px;
     min-height: 65px;
 
     border-top: 1px solid #cbd5e1;
