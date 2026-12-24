@@ -200,7 +200,7 @@
     min-width: 120px;
 }
 
-/* A4 INVOICE */
+/* A4 INVOICE DOCUMENT */
 
 .invoiceDocument {
     width: 100%;
@@ -441,14 +441,15 @@
     font-size: 12px;
 }
 
-/* AUTHORIZED SIGNATURE - BELOW TOTALS */
+/* AUTHORIZED SIGNATURE */
 
 .signatureSection {
     display: flex;
     justify-content: flex-end;
-    margin-top: 105px;
+    margin-top: 65px;
     padding-top: 0;
     flex-shrink: 0;
+
     break-inside: avoid;
     page-break-inside: avoid;
 }
@@ -458,8 +459,10 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
+
     width: 210px;
-    min-height: 55px;
+    min-height: 65px;
+
     border-top: 1px solid #cbd5e1;
     text-align: center;
 }
@@ -692,11 +695,11 @@
     }
 
     .signatureSection {
-        margin-top: 35px;
+        margin-top: 45px;
     }
 
     .authorizedSignature {
-        width: 50%;
+        width: 55%;
     }
 
     .sectionHeading {
@@ -841,16 +844,19 @@
         font-size: 12px;
     }
 
+    /* SIGNATURE - SAME SPACING AS PDF */
+
     .signatureSection {
-        margin-top: 35px !important;
+        margin-top: 65px !important;
         padding-top: 0 !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
+
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
     }
 
     .authorizedSignature {
         width: 210px;
-        min-height: 55px;
+        min-height: 65px;
     }
 
     .status,
