@@ -209,10 +209,11 @@
 }
 
 /* ==================================================
-   A4 INVOICE DOCUMENT
+   INVOICE DOCUMENT
 ================================================== */
 
 .invoiceDocument {
+    position: relative;
     width: 210mm;
     min-height: 297mm;
     margin: 0 auto;
@@ -221,16 +222,29 @@
     background: #fff;
     color: #111827;
 
-    /* Full A4 page border */
-    border: 2px solid #111827;
+    border: none;
     border-radius: 0;
-
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
 
     box-sizing: border-box;
 
     display: flex;
     flex-direction: column;
+}
+
+/* Screen preview frame */
+.invoiceDocument::before {
+    content: "";
+    position: absolute;
+    inset: 5mm;
+    border: 1.5px solid #111827;
+    pointer-events: none;
+}
+
+/* Keep invoice content above the frame */
+.invoiceDocument > * {
+    position: relative;
+    z-index: 1;
 }
 
 .invoiceTop {
@@ -349,7 +363,7 @@
     padding: 9px 8px;
     color: #111827;
     background: #e5e7eb;
-    border: 1px solid #374151;
+    border: 1px solid #111827;
     text-align: left;
     font-size: 9px;
     font-weight: 750;
@@ -359,8 +373,8 @@
 .productTable td,
 .historyTable td {
     padding: 9px 8px;
-    color: #1f2937;
-    border: 1px solid #374151;
+    color: #111827;
+    border: 1px solid #111827;
     font-size: 10px;
 }
 
@@ -373,7 +387,7 @@
 .productTable td small {
     display: block;
     margin-top: 3px;
-    color: #374151;
+    color: #111827;
     font-size: 9px;
 }
 
@@ -383,7 +397,7 @@
 
 .emptyRow {
     padding: 20px !important;
-    color: #374151 !important;
+    color: #111827 !important;
     text-align: center;
 }
 
@@ -405,7 +419,7 @@
 
 .notes p {
     max-width: 400px;
-    color: #1f2937;
+    color: #111827;
     font-size: 10px;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -429,7 +443,7 @@
 }
 
 .totals span {
-    color: #1f2937;
+    color: #111827;
     font-size: 10px;
 }
 
@@ -443,7 +457,7 @@
     margin: 4px 0;
     padding: 11px;
     background: #e5e7eb;
-    border: 1px solid #374151;
+    border: 1px solid #111827;
     border-radius: 3px;
 }
 
@@ -494,7 +508,7 @@
 
 .signatureSection p {
     margin: 7px 0 0;
-    color: #1f2937;
+    color: #111827;
     font-size: 9px;
 }
 
@@ -538,7 +552,7 @@
 
 .emptyState {
     padding: 22px;
-    color: #374151;
+    color: #111827;
     background: #f1f1f1;
     border-radius: 7px;
     text-align: center;
@@ -653,6 +667,7 @@
 
     .invoiceDocument {
         width: 100%;
+        min-height: 297mm;
         padding: 22px;
     }
 }
@@ -740,7 +755,7 @@
 }
 
 /* ==================================================
-   PRINT - EXACT A4 BORDER
+   PRINT - A4 PAGE WITH SAFE INNER BORDER
 ================================================== */
 
 @media print {
@@ -753,7 +768,7 @@
     :global(html),
     :global(body) {
         width: 210mm !important;
-        height: 297mm !important;
+        min-height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #fff !important;
@@ -777,33 +792,44 @@
     .invoiceDocument {
         position: relative !important;
 
-        left: auto !important;
-        top: auto !important;
-
-        /* Exact A4 dimensions */
         width: 210mm !important;
-        height: 297mm !important;
         min-height: 297mm !important;
-        max-height: 297mm !important;
+        height: auto !important;
+        max-height: none !important;
 
         margin: 0 !important;
-
-        /* Inner spacing */
         padding: 12mm !important;
 
         background: #fff !important;
-
-        /* Border covers entire A4 page */
-        border: 2px solid #111827 !important;
+        border: none !important;
         border-radius: 0 !important;
 
         box-shadow: none !important;
-        overflow: hidden !important;
+        overflow: visible !important;
 
         display: flex !important;
         flex-direction: column !important;
 
         box-sizing: border-box !important;
+    }
+
+    /* A4 frame: 5mm from all four page edges */
+    .invoiceDocument::before {
+        content: "" !important;
+        position: absolute !important;
+        top: 5mm !important;
+        right: 5mm !important;
+        bottom: 5mm !important;
+        left: 5mm !important;
+
+        border: 1.5px solid #111827 !important;
+        pointer-events: none !important;
+        z-index: 10 !important;
+    }
+
+    .invoiceDocument > * {
+        position: relative !important;
+        z-index: 1 !important;
     }
 
     .noPrint {
@@ -821,22 +847,6 @@
         gap: 15px;
     }
 
-    .invoiceTop h2,
-    .invoiceMeta h3,
-    .invoiceMeta strong,
-    .customerSection strong,
-    .signatureSection strong {
-        color: #111827 !important;
-    }
-
-    .invoiceTop p,
-    .invoiceMeta p,
-    .customerSection p,
-    .notes p,
-    .signatureSection p {
-        color: #1f2937 !important;
-    }
-
     .customerSection {
         margin-bottom: 14px;
         gap: 15px;
@@ -848,12 +858,6 @@
 
     .tableWrapper {
         overflow: visible !important;
-    }
-
-    .productSection,
-    .totalsSection {
-        break-inside: auto;
-        page-break-inside: auto;
     }
 
     .productTable {
@@ -876,7 +880,7 @@
         padding: 6px 5px !important;
         font-size: 8.5px !important;
         color: #111827 !important;
-        border: 1px solid #374151 !important;
+        border: 1px solid #111827 !important;
     }
 
     .productTable th {
@@ -885,12 +889,12 @@
 
     .productTable td strong {
         color: #111827 !important;
-        font-size: 9px;
+        font-size: 9px !important;
     }
 
     .productTable td small {
-        color: #374151 !important;
-        font-size: 8px;
+        color: #111827 !important;
+        font-size: 8px !important;
     }
 
     .totalsSection {
@@ -926,12 +930,9 @@
         border-top: 1px solid #111827 !important;
     }
 
-    /* Signature spacing */
-
     .signatureSection {
         margin-top: 100px !important;
         padding-top: 0 !important;
-
         break-inside: avoid !important;
         page-break-inside: avoid !important;
     }
@@ -947,8 +948,12 @@
         color: #111827 !important;
     }
 
-    .grandTotal {
-        print-color-adjust: exact !important;
-        -webkit-print-color-adjust: exact !important;
+    .status,
+    .success,
+    .warning,
+    .danger,
+    .neutral {
+        color: #111827 !important;
+        background: #e5e7eb !important;
     }
 }
