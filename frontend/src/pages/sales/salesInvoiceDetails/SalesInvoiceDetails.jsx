@@ -74,12 +74,14 @@ function SalesInvoiceDetails() {
 
     const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-    // PDF FORMAT:
     // FULL = Grand Total only
-    // BALANCE = Grand Total + Balance Due
+    // BALANCE = Grand Total + Paid Amount + Balance Due
     const [invoicePdfMode, setInvoicePdfMode] = useState("FULL");
 
+    // ==================================================
     // LOAD INVOICE DETAILS
+    // ==================================================
+
     const loadInvoice = async () => {
         try {
             setLoading(true);
@@ -135,7 +137,10 @@ function SalesInvoiceDetails() {
         loadInvoice();
     }, [invoiceId]);
 
+    // ==================================================
     // ADD CUSTOMER PAYMENT
+    // ==================================================
+
     const handleAddPayment = async (event) => {
         event.preventDefault();
 
@@ -189,79 +194,173 @@ function SalesInvoiceDetails() {
         }
     };
 
+    // ==================================================
     // PRINT NORMAL FULL INVOICE
+    // ==================================================
+
     const handlePrintInvoice = () => {
         setInvoicePdfMode("FULL");
 
         window.print();
     };
 
-    // DOWNLOAD PDF - FULL OR BALANCE DUE
+    // ==================================================
+    // DOWNLOAD SINGLE-PAGE A4 PDF
+    // ==================================================
+
     const handleDownloadPdf = async (mode) => {
-        if (!invoiceDocumentRef.current) {
+        const element = invoiceDocumentRef.current;
+
+        if (!element) {
             setError("Invoice document is not available.");
             return;
         }
+
+        const originalStyle = element.getAttribute("style");
 
         try {
             setDownloadingPdf(true);
             setError("");
 
-            // Update the invoice display before generating PDF
             setInvoicePdfMode(mode);
 
-            // Wait for React to update the invoice document
+            // Wait until React renders the selected PDF mode
             await new Promise((resolve) =>
-                requestAnimationFrame(() => resolve())
+                requestAnimationFrame(() =>
+                    requestAnimationFrame(resolve)
+                )
             );
 
-            const html2pdf = (await import("html2pdf.js")).default;
+            // Import PDF libraries
+            const html2canvasModule = await import("html2canvas");
+            const html2canvas =
+                html2canvasModule.default || html2canvasModule;
 
+            const jsPDFModule = await import("jspdf");
+            const { jsPDF } = jsPDFModule;
+
+            // Apply fixed A4 layout during capture
+            element.classList.add(styles.pdfCapture);
+
+            element.style.width = "210mm";
+            element.style.minWidth = "210mm";
+            element.style.maxWidth = "210mm";
+            element.style.minHeight = "297mm";
+            element.style.height = "auto";
+            element.style.padding = "15mm";
+            element.style.boxSizing = "border-box";
+            element.style.margin = "0";
+            element.style.background = "#ffffff";
+
+            // Wait for layout recalculation
+            await new Promise((resolve) =>
+                requestAnimationFrame(resolve)
+            );
+
+            // Capture the complete invoice
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                logging: false,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: Math.max(
+                    document.documentElement.clientWidth,
+                    element.scrollWidth
+                ),
+            });
+
+            if (!canvas.width || !canvas.height) {
+                throw new Error("Invoice capture is empty.");
+            }
+
+            // Create exactly one A4 PDF page
+            const pdf = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4",
+                compress: true,
+            });
+
+            const pageWidth = 210;
+            const pageHeight = 297;
+
+            // Equal border inset on all four sides
+            const borderInset = 7;
+
+            const availableWidth =
+                pageWidth - borderInset * 2;
+
+            const availableHeight =
+                pageHeight - borderInset * 2;
+
+            // Preserve the complete invoice aspect ratio
+            const imageRatio = canvas.width / canvas.height;
+            const availableRatio =
+                availableWidth / availableHeight;
+
+            let imageWidth;
+            let imageHeight;
+
+            if (imageRatio > availableRatio) {
+                imageWidth = availableWidth;
+                imageHeight = imageWidth / imageRatio;
+            } else {
+                imageHeight = availableHeight;
+                imageWidth = imageHeight * imageRatio;
+            }
+
+            // Center the invoice image on the A4 page
+            const imageX =
+                (pageWidth - imageWidth) / 2;
+
+            const imageY =
+                (pageHeight - imageHeight) / 2;
+
+            const imageData = canvas.toDataURL(
+                "image/jpeg",
+                0.95
+            );
+
+            pdf.addImage(
+                imageData,
+                "JPEG",
+                imageX,
+                imageY,
+                imageWidth,
+                imageHeight,
+                undefined,
+                "FAST"
+            );
+
+            // Draw the four-sided border directly in the PDF
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.4);
+
+            pdf.rect(
+                borderInset,
+                borderInset,
+                availableWidth,
+                availableHeight
+            );
+
+            // File name
             const invoiceNumber =
                 invoice?.invoiceNumber ||
                 invoice?.invoiceNo ||
-                "VLX-Invoice";
+                "VYLUX-Invoice";
 
             const suffix =
                 mode === "BALANCE"
                     ? "Balance_Due"
                     : "Full_Invoice";
 
-            const filename = `${invoiceNumber}_${suffix}`
-                .replace(/[^\w-]/g, "_") + ".pdf";
+            const filename =
+                `${invoiceNumber}_${suffix}`
+                    .replace(/[^\w-]/g, "_") + ".pdf";
 
-            const options = {
-                margin: [8, 8, 8, 8],
-
-                filename,
-
-                image: {
-                    type: "jpeg",
-                    quality: 0.98,
-                },
-
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: "#ffffff",
-                    scrollY: 0,
-                },
-
-                jsPDF: {
-                    unit: "mm",
-                    format: "a4",
-                    orientation: "portrait",
-                },
-
-                pagebreak: {
-                    mode: ["avoid-all", "css", "legacy"],
-                },
-            };
-
-            await html2pdf()
-                .set(options)
-                .from(invoiceDocumentRef.current)
-                .save();
+            pdf.save(filename);
 
         } catch (err) {
             console.error("PDF download failed:", err);
@@ -269,12 +368,27 @@ function SalesInvoiceDetails() {
             setError(
                 "Unable to download PDF. Please try printing the invoice instead."
             );
+
         } finally {
-            // Restore normal invoice display after download
+            // Restore original screen layout
+            if (element) {
+                element.classList.remove(styles.pdfCapture);
+
+                if (originalStyle === null) {
+                    element.removeAttribute("style");
+                } else {
+                    element.setAttribute("style", originalStyle);
+                }
+            }
+
             setInvoicePdfMode("FULL");
             setDownloadingPdf(false);
         }
     };
+
+    // ==================================================
+    // LOADING
+    // ==================================================
 
     if (loading) {
         return (
@@ -284,6 +398,10 @@ function SalesInvoiceDetails() {
             </div>
         );
     }
+
+    // ==================================================
+    // NOT FOUND
+    // ==================================================
 
     if (!invoice) {
         return (
@@ -306,7 +424,10 @@ function SalesInvoiceDetails() {
         );
     }
 
+    // ==================================================
     // INVOICE DETAILS
+    // ==================================================
+
     const invoiceNumber =
         invoice.invoiceNumber ||
         invoice.invoiceNo ||
@@ -365,7 +486,7 @@ function SalesInvoiceDetails() {
         invoice.businessSettings?.phoneNumber ||
         "-";
 
-    // GST STATUS IS TAKEN FROM SAVED INVOICE
+    // GST STATUS FROM SAVED INVOICE
     const gstEnabled =
         invoice.gstEnabled === true;
 
@@ -379,7 +500,10 @@ function SalesInvoiceDetails() {
         invoice.customer?.gstNumber ||
         "";
 
+    // ==================================================
     // TOTALS
+    // ==================================================
+
     const subtotal = Number(invoice.subtotal || 0);
 
     const discount = Number(
@@ -417,6 +541,10 @@ function SalesInvoiceDetails() {
         invoice.customerPayments ||
         invoice.paymentHistory ||
         [];
+
+    // ==================================================
+    // UI
+    // ==================================================
 
     return (
         <div className={styles.page}>
@@ -565,14 +693,8 @@ function SalesInvoiceDetails() {
                                         setPaymentMethod(e.target.value)
                                     }
                                 >
-                                    <option value="CASH">
-                                        Cash
-                                    </option>
-
-                                    <option value="UPI">
-                                        UPI
-                                    </option>
-
+                                    <option value="CASH">Cash</option>
+                                    <option value="UPI">UPI</option>
                                     <option value="BANK_TRANSFER">
                                         Bank Transfer
                                     </option>
@@ -924,25 +1046,26 @@ function SalesInvoiceDetails() {
                             <strong>{money(roundOff)}</strong>
                         </div>
 
-                        {/* GRAND TOTAL - SHOWN IN BOTH FORMATS */}
+                        {/* GRAND TOTAL */}
                         <div className={styles.grandTotal}>
-    <span>Grand Total</span>
-    <strong>{money(grandTotal)}</strong>
-</div>
+                            <span>Grand Total</span>
+                            <strong>{money(grandTotal)}</strong>
+                        </div>
 
-{invoicePdfMode === "BALANCE" && (
-    <>
-        <div className={styles.balance}>
-            <span>Paid Amount</span>
-            <strong>{money(totalPaid)}</strong>
-        </div>
+                        {/* BALANCE DUE PDF MODE */}
+                        {invoicePdfMode === "BALANCE" && (
+                            <>
+                                <div className={styles.balance}>
+                                    <span>Paid Amount</span>
+                                    <strong>{money(totalPaid)}</strong>
+                                </div>
 
-        <div className={styles.balance}>
-            <span>Balance Due</span>
-            <strong>{money(balanceDue)}</strong>
-        </div>
-    </>
-)}
+                                <div className={styles.balance}>
+                                    <span>Balance Due</span>
+                                    <strong>{money(balanceDue)}</strong>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </section>
 
