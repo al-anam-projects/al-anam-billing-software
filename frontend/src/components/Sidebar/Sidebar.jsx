@@ -18,7 +18,9 @@ import {
     LogOut,
     ChevronDown,
     Menu,
-    X
+    X,
+    Receipt,
+    ClipboardList
 } from "lucide-react";
 
 import styles from "./Sidebar.module.css";
@@ -79,11 +81,27 @@ const menuItems = [
         ]
     },
     {
+        label: "Quotations",
+        icon: ClipboardList,
+        children: [
+            { label: "Create Quotation", path: "/quotations/create" },
+            { label: "View All Quotations", path: "/quotations" }
+        ]
+    },
+    {
         label: "Customer Payments",
         icon: Wallet,
         children: [
             { label: "Add Payment", path: "/customer-payments/add" },
             { label: "View All Payments", path: "/customer-payments" }
+        ]
+    },
+    {
+        label: "Expenses",
+        icon: Receipt,
+        children: [
+            { label: "Add Expense", path: "/expenses/add" },
+            { label: "View All Expenses", path: "/expenses" }
         ]
     },
     {
@@ -100,7 +118,8 @@ const menuItems = [
         children: [
             { label: "Sales Report", path: "/reports/sales" },
             { label: "Purchase Report", path: "/reports/purchases" },
-            { label: "Payment Report", path: "/reports/payments" }
+            { label: "Payment Report", path: "/reports/payments" },
+            { label: "Expense Report", path: "/reports/expenses" }
         ]
     }
 ];
@@ -112,7 +131,9 @@ const exactPaths = [
     "/customers",
     "/supplier-bills",
     "/sales-invoices",
+    "/quotations",
     "/customer-payments",
+    "/expenses",
     "/sales-returns"
 ];
 
@@ -263,9 +284,7 @@ function Sidebar() {
                                 }
                             >
                                 <UserPlus size={19} />
-
                                 <span>Add New User</span>
-
                                 <small>ADMIN</small>
                             </NavLink>
 
@@ -278,7 +297,6 @@ function Sidebar() {
                                 }
                             >
                                 <Settings size={19} />
-
                                 <span>Business Settings</span>
                             </NavLink>
 
@@ -304,7 +322,6 @@ function Sidebar() {
                                 location.pathname.startsWith(child.path + "/")
                             );
 
-                        {/* DIRECT LINK */}
                         if (!hasChildren) {
                             return (
                                 <NavLink
@@ -318,13 +335,11 @@ function Sidebar() {
                                     }
                                 >
                                     <Icon size={19} />
-
                                     <span>{item.label}</span>
                                 </NavLink>
                             );
                         }
 
-                        {/* PARENT MENU */}
                         return (
                             <div
                                 className={styles.menuGroup}
@@ -377,7 +392,6 @@ function Sidebar() {
                                                 }
                                             >
                                                 <span className={styles.subMenuDot} />
-
                                                 <span>{child.label}</span>
                                             </NavLink>
                                         ))}
@@ -421,7 +435,6 @@ function Sidebar() {
                         onClick={handleLogout}
                     >
                         <LogOut size={18} />
-
                         <span>Sign Out</span>
                     </button>
 
