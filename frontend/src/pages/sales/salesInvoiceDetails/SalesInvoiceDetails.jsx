@@ -73,7 +73,6 @@ function SalesInvoiceDetails() {
     const [savingPayment, setSavingPayment] = useState(false);
 
     const [downloadingPdf, setDownloadingPdf] = useState(false);
-
     const [invoicePdfMode, setInvoicePdfMode] = useState("FULL");
 
     // ==========================================
@@ -1052,7 +1051,8 @@ function SalesInvoiceDetails() {
                 </section>
 
                 {/* ======================================
-                    SMALL AUTHORIZED SIGNATURE AND STAMP
+                    AUTHORIZED SIGNATURE AND STAMP
+                    LARGE GAP BELOW GRAND TOTAL
                 ====================================== */}
 
                 <section className={styles.signatureSection}>
@@ -1069,10 +1069,16 @@ function SalesInvoiceDetails() {
 
                         <div className={styles.signatureLine}></div>
 
-                        <p>Authorized Signatory</p>
+                        <p className={styles.signatureCompany}>
+                            For VYLUX ELECTRICALS
+                        </p>
+
+                        <p className={styles.signatureLabel}>
+                            Authorized Signatory
+                        </p>
 
                         <div className={styles.stampArea}>
-                            Company Seal / Stamp
+                            Company Stamp
                         </div>
 
                     </div>
@@ -1080,11 +1086,23 @@ function SalesInvoiceDetails() {
                 </section>
 
                 {/* ======================================
-                    BOTTOM CENTER COMPUTER GENERATED TEXT
+                    BOTTOM THANK YOU MESSAGE
                 ====================================== */}
 
                 <footer className={styles.invoiceFooter}>
-                    This is a computer-generated invoice. No signature required.
+
+                    <p className={styles.thankYouText}>
+                        Thank you for your business!
+                    </p>
+
+                    <p className={styles.businessFooterText}>
+                        @ VYLUX ELECTRICALS
+                    </p>
+
+                    <p className={styles.generatedNote}>
+                        This is a computer-generated invoice.
+                    </p>
+
                 </footer>
 
             </div>
