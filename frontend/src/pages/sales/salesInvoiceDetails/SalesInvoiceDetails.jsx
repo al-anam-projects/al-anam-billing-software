@@ -74,8 +74,6 @@ function SalesInvoiceDetails() {
 
     const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-    // FULL = Grand Total
-    // BALANCE = Grand Total + Paid Amount + Balance Due
     const [invoicePdfMode, setInvoicePdfMode] = useState("FULL");
 
     // ==========================================
@@ -195,7 +193,7 @@ function SalesInvoiceDetails() {
     };
 
     // ==========================================
-    // PRINT A4 INVOICE
+    // PRINT INVOICE
     // ==========================================
 
     const handlePrintInvoice = async () => {
@@ -285,7 +283,6 @@ function SalesInvoiceDetails() {
 
             const pageWidth = 210;
             const pageHeight = 297;
-
             const borderInset = 7;
 
             const availableWidth =
@@ -500,9 +497,7 @@ function SalesInvoiceDetails() {
 
     const subtotal = Number(invoice.subtotal || 0);
 
-    const discount = Number(
-        invoice.totalDiscount || 0
-    );
+    const discount = Number(invoice.totalDiscount || 0);
 
     const taxable = Number(
         invoice.totalTaxableAmount ??
@@ -620,7 +615,7 @@ function SalesInvoiceDetails() {
                 </div>
             </div>
 
-            {/* ERROR MESSAGE */}
+            {/* ERROR */}
 
             {error && (
                 <div className={`${styles.errorBanner} ${styles.noPrint}`}>
@@ -641,7 +636,6 @@ function SalesInvoiceDetails() {
                     <div className={styles.sectionHeading}>
                         <div>
                             <h2>Record Customer Payment</h2>
-
                             <p>
                                 Outstanding balance: {money(balanceDue)}
                             </p>
@@ -915,7 +909,6 @@ function SalesInvoiceDetails() {
                             <tbody>
                                 {items.map((item, index) => (
                                     <tr key={item.id || index}>
-
                                         <td>{index + 1}</td>
 
                                         <td>
@@ -946,7 +939,6 @@ function SalesInvoiceDetails() {
                                                 item.taxableAmount
                                             )}
                                         </td>
-
                                     </tr>
                                 ))}
 
@@ -969,7 +961,6 @@ function SalesInvoiceDetails() {
                 <section className={styles.totalsSection}>
 
                     <div className={styles.notes}>
-
                         <h3>Notes</h3>
 
                         <p>
@@ -980,11 +971,9 @@ function SalesInvoiceDetails() {
                         {invoice.termsAndConditions && (
                             <>
                                 <h3>Terms & Conditions</h3>
-
                                 <p>{invoice.termsAndConditions}</p>
                             </>
                         )}
-
                     </div>
 
                     <div className={styles.totals}>
@@ -1063,52 +1052,44 @@ function SalesInvoiceDetails() {
                 </section>
 
                 {/* ======================================
-                    SIGNATURE AND COMPANY STAMP
+                    SMALL AUTHORIZED SIGNATURE AND STAMP
                 ====================================== */}
 
                 <section className={styles.signatureSection}>
 
-                    <div className={styles.signatureFooter}>
+                    <div className={styles.authorizedSignature}>
 
-                        <div className={styles.generatedNote}>
-                            <p>
-                                This is a computer-generated invoice.
-                            </p>
-
-                            <p>
-                                Thank you for your business!
-                            </p>
+                        <div className={styles.signatureSpace}>
+                            {invoice.authorizedPersonName && (
+                                <strong>
+                                    {invoice.authorizedPersonName}
+                                </strong>
+                            )}
                         </div>
 
-                        <div className={styles.authorizedSignature}>
+                        <div className={styles.signatureLine}></div>
 
-                            <div className={styles.signatureSpace}>
-                                {invoice.authorizedPersonName && (
-                                    <strong>
-                                        {invoice.authorizedPersonName}
-                                    </strong>
-                                )}
-                            </div>
+                        <p>Authorized Signatory</p>
 
-                            <div className={styles.signatureLine}></div>
-
-                            <p>Authorized Signatory</p>
-
-                            <div className={styles.stampArea}>
-                                <span>Company Seal / Stamp</span>
-                            </div>
-
+                        <div className={styles.stampArea}>
+                            Company Seal / Stamp
                         </div>
 
                     </div>
 
                 </section>
 
+                {/* ======================================
+                    BOTTOM CENTER COMPUTER GENERATED TEXT
+                ====================================== */}
+
+                <footer className={styles.invoiceFooter}>
+                    This is a computer-generated invoice. No signature required.
+                </footer>
+
             </div>
 
-            {/* ======================================
-                PAYMENT HISTORY
-            ====================================== */}
+            {/* PAYMENT HISTORY */}
 
             <section
                 className={`${styles.card} ${styles.historyCard} ${styles.noPrint}`}
@@ -1117,18 +1098,13 @@ function SalesInvoiceDetails() {
                 <div className={styles.sectionHeading}>
                     <div>
                         <h2>Payment History</h2>
-
-                        <p>
-                            Payments recorded against this invoice.
-                        </p>
+                        <p>Payments recorded against this invoice.</p>
                     </div>
                 </div>
 
                 {payments.length > 0 ? (
                     <div className={styles.tableWrapper}>
-
                         <table className={styles.historyTable}>
-
                             <thead>
                                 <tr>
                                     <th>Payment Date</th>
@@ -1141,7 +1117,6 @@ function SalesInvoiceDetails() {
                             <tbody>
                                 {payments.map((payment, index) => (
                                     <tr key={payment.id || index}>
-
                                         <td>
                                             {dateFormat(
                                                 payment.paymentDate ||
@@ -1149,22 +1124,17 @@ function SalesInvoiceDetails() {
                                             )}
                                         </td>
 
-                                        <td>
-                                            {payment.paymentMethod || "-"}
-                                        </td>
+                                        <td>{payment.paymentMethod || "-"}</td>
 
                                         <td>
                                             {payment.transactionReference || "-"}
                                         </td>
 
                                         <td>{money(payment.amount)}</td>
-
                                     </tr>
                                 ))}
                             </tbody>
-
                         </table>
-
                     </div>
                 ) : (
                     <div className={styles.emptyState}>
@@ -1176,9 +1146,7 @@ function SalesInvoiceDetails() {
 
             </section>
 
-            {/* ======================================
-                SALES RETURN HISTORY
-            ====================================== */}
+            {/* SALES RETURN HISTORY */}
 
             <section
                 className={`${styles.card} ${styles.historyCard} ${styles.noPrint}`}
@@ -1187,18 +1155,13 @@ function SalesInvoiceDetails() {
                 <div className={styles.sectionHeading}>
                     <div>
                         <h2>Sales Return History</h2>
-
-                        <p>
-                            Returns associated with this invoice.
-                        </p>
+                        <p>Returns associated with this invoice.</p>
                     </div>
                 </div>
 
                 {returns.length > 0 ? (
                     <div className={styles.tableWrapper}>
-
                         <table className={styles.historyTable}>
-
                             <thead>
                                 <tr>
                                     <th>Return Number</th>
@@ -1212,18 +1175,11 @@ function SalesInvoiceDetails() {
                             <tbody>
                                 {returns.map((item, index) => (
                                     <tr key={item.id || index}>
+                                        <td>{item.returnNumber || "-"}</td>
 
-                                        <td>
-                                            {item.returnNumber || "-"}
-                                        </td>
+                                        <td>{dateFormat(item.returnDate)}</td>
 
-                                        <td>
-                                            {dateFormat(item.returnDate)}
-                                        </td>
-
-                                        <td>
-                                            {item.returnReason || "-"}
-                                        </td>
+                                        <td>{item.returnReason || "-"}</td>
 
                                         <td>
                                             {money(item.totalReturnAmount)}
@@ -1238,13 +1194,10 @@ function SalesInvoiceDetails() {
                                                 {item.returnStatus || "-"}
                                             </span>
                                         </td>
-
                                     </tr>
                                 ))}
                             </tbody>
-
                         </table>
-
                     </div>
                 ) : (
                     <div className={styles.emptyState}>

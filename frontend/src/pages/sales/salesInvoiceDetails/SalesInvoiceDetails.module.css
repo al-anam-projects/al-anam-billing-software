@@ -1412,3 +1412,87 @@
         page-break-inside: avoid;
     }
 }
+
+
+/* ==========================================
+   SMALL AUTHORIZED SIGNATURE
+========================================== */
+
+.signatureSection {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 5px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.authorizedSignature {
+    width: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.signatureSpace {
+    height: 22px;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 10px;
+}
+
+.signatureLine {
+    width: 100%;
+    border-top: 1px solid #333;
+    margin-top: 3px;
+}
+
+.authorizedSignature p {
+    font-size: 10px;
+    font-weight: 600;
+    margin: 4px 0 5px;
+}
+
+.stampArea {
+    width: 78px;
+    height: 42px;
+    border: 1px dashed #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #888;
+    font-size: 8px;
+    padding: 3px;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   BOTTOM CENTER FOOTER
+========================================== */
+
+.invoiceFooter {
+    width: 100%;
+    text-align: center;
+    font-size: 9px;
+    color: #666;
+    margin-top: 16px;
+    padding-top: 7px;
+    border-top: 1px solid #ddd;
+    font-weight: 500;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+@media print {
+    .signatureSection,
+    .authorizedSignature,
+    .invoiceFooter {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
