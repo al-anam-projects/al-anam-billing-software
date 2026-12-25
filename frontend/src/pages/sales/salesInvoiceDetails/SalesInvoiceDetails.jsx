@@ -74,13 +74,13 @@ function SalesInvoiceDetails() {
 
     const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-    // FULL = Grand Total only
+    // FULL = Grand Total
     // BALANCE = Grand Total + Paid Amount + Balance Due
     const [invoicePdfMode, setInvoicePdfMode] = useState("FULL");
 
-    // ==================================================
-    // LOAD INVOICE DETAILS
-    // ==================================================
+    // ==========================================
+    // LOAD INVOICE
+    // ==========================================
 
     const loadInvoice = async () => {
         try {
@@ -137,9 +137,9 @@ function SalesInvoiceDetails() {
         loadInvoice();
     }, [invoiceId]);
 
-    // ==================================================
+    // ==========================================
     // ADD CUSTOMER PAYMENT
-    // ==================================================
+    // ==========================================
 
     const handleAddPayment = async (event) => {
         event.preventDefault();
@@ -194,25 +194,25 @@ function SalesInvoiceDetails() {
         }
     };
 
-    // ==================================================
-    // PRINT NORMAL FULL INVOICE
-    // ==================================================
+    // ==========================================
+    // PRINT A4 INVOICE
+    // ==========================================
 
     const handlePrintInvoice = async () => {
-    setInvoicePdfMode("FULL");
+        setInvoicePdfMode("FULL");
 
-    await new Promise((resolve) =>
-        requestAnimationFrame(() =>
-            requestAnimationFrame(resolve)
-        )
-    );
+        await new Promise((resolve) =>
+            requestAnimationFrame(() =>
+                requestAnimationFrame(resolve)
+            )
+        );
 
-    window.print();
-};
+        window.print();
+    };
 
-    // ==================================================
-    // DOWNLOAD SINGLE-PAGE A4 PDF
-    // ==================================================
+    // ==========================================
+    // DOWNLOAD PDF
+    // ==========================================
 
     const handleDownloadPdf = async (mode) => {
         const element = invoiceDocumentRef.current;
@@ -230,14 +230,12 @@ function SalesInvoiceDetails() {
 
             setInvoicePdfMode(mode);
 
-            // Wait until React renders the selected PDF mode
             await new Promise((resolve) =>
                 requestAnimationFrame(() =>
                     requestAnimationFrame(resolve)
                 )
             );
 
-            // Import PDF libraries
             const html2canvasModule = await import("html2canvas");
             const html2canvas =
                 html2canvasModule.default || html2canvasModule;
@@ -245,7 +243,6 @@ function SalesInvoiceDetails() {
             const jsPDFModule = await import("jspdf");
             const { jsPDF } = jsPDFModule;
 
-            // Apply fixed A4 layout during capture
             element.classList.add(styles.pdfCapture);
 
             element.style.width = "210mm";
@@ -258,12 +255,10 @@ function SalesInvoiceDetails() {
             element.style.margin = "0";
             element.style.background = "#ffffff";
 
-            // Wait for layout recalculation
             await new Promise((resolve) =>
                 requestAnimationFrame(resolve)
             );
 
-            // Capture the complete invoice
             const canvas = await html2canvas(element, {
                 scale: 2,
                 useCORS: true,
@@ -281,7 +276,6 @@ function SalesInvoiceDetails() {
                 throw new Error("Invoice capture is empty.");
             }
 
-            // Create exactly one A4 PDF page
             const pdf = new jsPDF({
                 orientation: "portrait",
                 unit: "mm",
@@ -292,7 +286,6 @@ function SalesInvoiceDetails() {
             const pageWidth = 210;
             const pageHeight = 297;
 
-            // Equal border inset on all four sides
             const borderInset = 7;
 
             const availableWidth =
@@ -301,8 +294,8 @@ function SalesInvoiceDetails() {
             const availableHeight =
                 pageHeight - borderInset * 2;
 
-            // Preserve the complete invoice aspect ratio
             const imageRatio = canvas.width / canvas.height;
+
             const availableRatio =
                 availableWidth / availableHeight;
 
@@ -317,7 +310,6 @@ function SalesInvoiceDetails() {
                 imageWidth = imageHeight * imageRatio;
             }
 
-            // Center the invoice image on the A4 page
             const imageX =
                 (pageWidth - imageWidth) / 2;
 
@@ -340,7 +332,6 @@ function SalesInvoiceDetails() {
                 "FAST"
             );
 
-            // Draw the four-sided border directly in the PDF
             pdf.setDrawColor(0, 0, 0);
             pdf.setLineWidth(0.4);
 
@@ -351,7 +342,6 @@ function SalesInvoiceDetails() {
                 availableHeight
             );
 
-            // File name
             const invoiceNumber =
                 invoice?.invoiceNumber ||
                 invoice?.invoiceNo ||
@@ -376,7 +366,6 @@ function SalesInvoiceDetails() {
             );
 
         } finally {
-            // Restore original screen layout
             if (element) {
                 element.classList.remove(styles.pdfCapture);
 
@@ -392,9 +381,9 @@ function SalesInvoiceDetails() {
         }
     };
 
-    // ==================================================
+    // ==========================================
     // LOADING
-    // ==================================================
+    // ==========================================
 
     if (loading) {
         return (
@@ -405,9 +394,9 @@ function SalesInvoiceDetails() {
         );
     }
 
-    // ==================================================
+    // ==========================================
     // NOT FOUND
-    // ==================================================
+    // ==========================================
 
     if (!invoice) {
         return (
@@ -430,9 +419,9 @@ function SalesInvoiceDetails() {
         );
     }
 
-    // ==================================================
-    // INVOICE DETAILS
-    // ==================================================
+    // ==========================================
+    // INVOICE INFORMATION
+    // ==========================================
 
     const invoiceNumber =
         invoice.invoiceNumber ||
@@ -492,7 +481,6 @@ function SalesInvoiceDetails() {
         invoice.businessSettings?.phoneNumber ||
         "-";
 
-    // GST STATUS FROM SAVED INVOICE
     const gstEnabled =
         invoice.gstEnabled === true;
 
@@ -506,9 +494,9 @@ function SalesInvoiceDetails() {
         invoice.customer?.gstNumber ||
         "";
 
-    // ==================================================
+    // ==========================================
     // TOTALS
-    // ==================================================
+    // ==========================================
 
     const subtotal = Number(invoice.subtotal || 0);
 
@@ -548,17 +536,16 @@ function SalesInvoiceDetails() {
         invoice.paymentHistory ||
         [];
 
-    // ==================================================
+    // ==========================================
     // UI
-    // ==================================================
+    // ==========================================
 
     return (
         <div className={styles.page}>
 
             {/* PAGE HEADER */}
-            <div
-                className={`${styles.header} ${styles.noPrint}`}
-            >
+
+            <div className={`${styles.header} ${styles.noPrint}`}>
                 <div>
                     <div className={styles.breadcrumb}>
                         Sales Invoices <span>/</span> {invoiceNumber}
@@ -572,11 +559,10 @@ function SalesInvoiceDetails() {
                 </div>
 
                 <div className={styles.headerActions}>
+
                     <button
                         className={styles.secondaryButton}
-                        onClick={() =>
-                            navigate("/sales-invoices")
-                        }
+                        onClick={() => navigate("/sales-invoices")}
                     >
                         ← Back
                     </button>
@@ -630,14 +616,14 @@ function SalesInvoiceDetails() {
                     >
                         Create Return
                     </button>
+
                 </div>
             </div>
 
             {/* ERROR MESSAGE */}
+
             {error && (
-                <div
-                    className={`${styles.errorBanner} ${styles.noPrint}`}
-                >
+                <div className={`${styles.errorBanner} ${styles.noPrint}`}>
                     {error}
 
                     <button onClick={() => setError("")}>
@@ -647,6 +633,7 @@ function SalesInvoiceDetails() {
             )}
 
             {/* PAYMENT FORM */}
+
             {showPaymentForm && (
                 <section
                     className={`${styles.card} ${styles.paymentForm} ${styles.noPrint}`}
@@ -663,9 +650,7 @@ function SalesInvoiceDetails() {
                         <button
                             type="button"
                             className={styles.closeButton}
-                            onClick={() =>
-                                setShowPaymentForm(false)
-                            }
+                            onClick={() => setShowPaymentForm(false)}
                         >
                             ×
                         </button>
@@ -730,15 +715,14 @@ function SalesInvoiceDetails() {
                                     placeholder="Optional notes"
                                 />
                             </label>
+
                         </div>
 
                         <div className={styles.formActions}>
                             <button
                                 type="button"
                                 className={styles.secondaryButton}
-                                onClick={() =>
-                                    setShowPaymentForm(false)
-                                }
+                                onClick={() => setShowPaymentForm(false)}
                             >
                                 Cancel
                             </button>
@@ -757,14 +741,21 @@ function SalesInvoiceDetails() {
                 </section>
             )}
 
-            {/* A4 INVOICE DOCUMENT */}
+            {/* ======================================
+                A4 INVOICE DOCUMENT
+            ====================================== */}
+
             <div
                 ref={invoiceDocumentRef}
                 className={styles.invoiceDocument}
             >
-                {/* BUSINESS AND INVOICE HEADER */}
+
+                {/* BUSINESS HEADER */}
+
                 <section className={styles.invoiceTop}>
+
                     <div className={styles.businessDetails}>
+
                         <span className={styles.invoiceLabel}>
                             SALES INVOICE
                         </span>
@@ -792,19 +783,19 @@ function SalesInvoiceDetails() {
                         )}
 
                         <p>
-                            <strong>Phone:</strong>{" "}
-                            {businessPhone}
+                            <strong>Phone:</strong> {businessPhone}
                         </p>
 
                         {gstEnabled && businessGstNumber && (
                             <p>
-                                <strong>GSTIN:</strong>{" "}
-                                {businessGstNumber}
+                                <strong>GSTIN:</strong> {businessGstNumber}
                             </p>
                         )}
+
                     </div>
 
                     <div className={styles.invoiceMeta}>
+
                         <h3>{invoiceNumber}</h3>
 
                         <p>
@@ -816,9 +807,7 @@ function SalesInvoiceDetails() {
 
                         <p>
                             Price Type:{" "}
-                            <strong>
-                                {invoice.priceType || "-"}
-                            </strong>
+                            <strong>{invoice.priceType || "-"}</strong>
                         </p>
 
                         <p>
@@ -842,13 +831,16 @@ function SalesInvoiceDetails() {
                                 {invoice.paymentStatus || "-"}
                             </span>
                         </p>
+
                     </div>
                 </section>
 
                 <div className={styles.divider}></div>
 
-                {/* CUSTOMER AND INVOICE INFORMATION */}
+                {/* CUSTOMER DETAILS */}
+
                 <section className={styles.customerSection}>
+
                     <div>
                         <h3>Bill To</h3>
 
@@ -856,14 +848,11 @@ function SalesInvoiceDetails() {
 
                         <p>{customerAddress}</p>
 
-                        <p>
-                            Phone: {customerPhone}
-                        </p>
+                        <p>Phone: {customerPhone}</p>
 
                         {gstEnabled && customerGstNumber && (
                             <p>
-                                <strong>GSTIN:</strong>{" "}
-                                {customerGstNumber}
+                                <strong>GSTIN:</strong> {customerGstNumber}
                             </p>
                         )}
                     </div>
@@ -901,12 +890,16 @@ function SalesInvoiceDetails() {
                             </p>
                         )}
                     </div>
+
                 </section>
 
                 {/* PRODUCT TABLE */}
+
                 <section className={styles.productSection}>
+
                     <div className={styles.tableWrapper}>
                         <table className={styles.productTable}>
+
                             <thead>
                                 <tr>
                                     <th>#</th>
@@ -915,15 +908,14 @@ function SalesInvoiceDetails() {
                                     <th>Qty</th>
                                     <th>Unit Price</th>
                                     <th>Discount</th>
-                                    <th className={styles.right}>
-                                        Amount
-                                    </th>
+                                    <th className={styles.right}>Amount</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 {items.map((item, index) => (
                                     <tr key={item.id || index}>
+
                                         <td>{index + 1}</td>
 
                                         <td>
@@ -942,17 +934,11 @@ function SalesInvoiceDetails() {
 
                                         <td>{item.sku || "-"}</td>
 
-                                        <td>
-                                            {item.quantity ?? 0}
-                                        </td>
+                                        <td>{item.quantity ?? 0}</td>
 
-                                        <td>
-                                            {money(item.unitPrice)}
-                                        </td>
+                                        <td>{money(item.unitPrice)}</td>
 
-                                        <td>
-                                            {money(item.discountAmount)}
-                                        </td>
+                                        <td>{money(item.discountAmount)}</td>
 
                                         <td className={styles.right}>
                                             {money(
@@ -960,27 +946,30 @@ function SalesInvoiceDetails() {
                                                 item.taxableAmount
                                             )}
                                         </td>
+
                                     </tr>
                                 ))}
 
                                 {items.length === 0 && (
                                     <tr>
-                                        <td
-                                            colSpan="7"
-                                            className={styles.emptyRow}
-                                        >
+                                        <td colSpan="7" className={styles.emptyRow}>
                                             No invoice items found.
                                         </td>
                                     </tr>
                                 )}
                             </tbody>
+
                         </table>
                     </div>
+
                 </section>
 
                 {/* NOTES AND TOTALS */}
+
                 <section className={styles.totalsSection}>
+
                     <div className={styles.notes}>
+
                         <h3>Notes</h3>
 
                         <p>
@@ -992,14 +981,14 @@ function SalesInvoiceDetails() {
                             <>
                                 <h3>Terms & Conditions</h3>
 
-                                <p>
-                                    {invoice.termsAndConditions}
-                                </p>
+                                <p>{invoice.termsAndConditions}</p>
                             </>
                         )}
+
                     </div>
 
                     <div className={styles.totals}>
+
                         <div>
                             <span>Subtotal</span>
                             <strong>{money(subtotal)}</strong>
@@ -1007,9 +996,7 @@ function SalesInvoiceDetails() {
 
                         <div>
                             <span>Discount</span>
-                            <strong>
-                                - {money(discount)}
-                            </strong>
+                            <strong>- {money(discount)}</strong>
                         </div>
 
                         <div>
@@ -1052,13 +1039,11 @@ function SalesInvoiceDetails() {
                             <strong>{money(roundOff)}</strong>
                         </div>
 
-                        {/* GRAND TOTAL */}
                         <div className={styles.grandTotal}>
                             <span>Grand Total</span>
                             <strong>{money(grandTotal)}</strong>
                         </div>
 
-                        {/* BALANCE DUE PDF MODE */}
                         {invoicePdfMode === "BALANCE" && (
                             <>
                                 <div className={styles.balance}>
@@ -1072,25 +1057,63 @@ function SalesInvoiceDetails() {
                                 </div>
                             </>
                         )}
+
                     </div>
+
                 </section>
 
-                {/* AUTHORIZED SIGNATURE */}
+                {/* ======================================
+                    SIGNATURE AND COMPANY STAMP
+                ====================================== */}
+
                 <section className={styles.signatureSection}>
-                    <div className={styles.authorizedSignature}>
-                        <strong>
-                            {invoice.authorizedPersonName || ""}
-                        </strong>
 
-                        <p>Authorized Signatory</p>
+                    <div className={styles.signatureFooter}>
+
+                        <div className={styles.generatedNote}>
+                            <p>
+                                This is a computer-generated invoice.
+                            </p>
+
+                            <p>
+                                Thank you for your business!
+                            </p>
+                        </div>
+
+                        <div className={styles.authorizedSignature}>
+
+                            <div className={styles.signatureSpace}>
+                                {invoice.authorizedPersonName && (
+                                    <strong>
+                                        {invoice.authorizedPersonName}
+                                    </strong>
+                                )}
+                            </div>
+
+                            <div className={styles.signatureLine}></div>
+
+                            <p>Authorized Signatory</p>
+
+                            <div className={styles.stampArea}>
+                                <span>Company Seal / Stamp</span>
+                            </div>
+
+                        </div>
+
                     </div>
+
                 </section>
+
             </div>
 
-            {/* PAYMENT HISTORY - NOT PRINTED */}
+            {/* ======================================
+                PAYMENT HISTORY
+            ====================================== */}
+
             <section
                 className={`${styles.card} ${styles.historyCard} ${styles.noPrint}`}
             >
+
                 <div className={styles.sectionHeading}>
                     <div>
                         <h2>Payment History</h2>
@@ -1103,7 +1126,9 @@ function SalesInvoiceDetails() {
 
                 {payments.length > 0 ? (
                     <div className={styles.tableWrapper}>
+
                         <table className={styles.historyTable}>
+
                             <thead>
                                 <tr>
                                     <th>Payment Date</th>
@@ -1116,6 +1141,7 @@ function SalesInvoiceDetails() {
                             <tbody>
                                 {payments.map((payment, index) => (
                                     <tr key={payment.id || index}>
+
                                         <td>
                                             {dateFormat(
                                                 payment.paymentDate ||
@@ -1131,13 +1157,14 @@ function SalesInvoiceDetails() {
                                             {payment.transactionReference || "-"}
                                         </td>
 
-                                        <td>
-                                            {money(payment.amount)}
-                                        </td>
+                                        <td>{money(payment.amount)}</td>
+
                                     </tr>
                                 ))}
                             </tbody>
+
                         </table>
+
                     </div>
                 ) : (
                     <div className={styles.emptyState}>
@@ -1146,12 +1173,17 @@ function SalesInvoiceDetails() {
                         display individual payment records here.
                     </div>
                 )}
+
             </section>
 
-            {/* SALES RETURN HISTORY - NOT PRINTED */}
+            {/* ======================================
+                SALES RETURN HISTORY
+            ====================================== */}
+
             <section
                 className={`${styles.card} ${styles.historyCard} ${styles.noPrint}`}
             >
+
                 <div className={styles.sectionHeading}>
                     <div>
                         <h2>Sales Return History</h2>
@@ -1164,7 +1196,9 @@ function SalesInvoiceDetails() {
 
                 {returns.length > 0 ? (
                     <div className={styles.tableWrapper}>
+
                         <table className={styles.historyTable}>
+
                             <thead>
                                 <tr>
                                     <th>Return Number</th>
@@ -1178,6 +1212,7 @@ function SalesInvoiceDetails() {
                             <tbody>
                                 {returns.map((item, index) => (
                                     <tr key={item.id || index}>
+
                                         <td>
                                             {item.returnNumber || "-"}
                                         </td>
@@ -1203,17 +1238,22 @@ function SalesInvoiceDetails() {
                                                 {item.returnStatus || "-"}
                                             </span>
                                         </td>
+
                                     </tr>
                                 ))}
                             </tbody>
+
                         </table>
+
                     </div>
                 ) : (
                     <div className={styles.emptyState}>
                         No sales returns found for this invoice.
                     </div>
                 )}
+
             </section>
+
         </div>
     );
 }
