@@ -1,4 +1,5 @@
 
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -153,39 +154,75 @@ function CustomerPaymentDetails() {
         fetchPaymentDetails();
     }, [paymentId]);
 
-    // GET COMPLETED PAYMENTS FOR THIS INVOICE
+    // COMPLETED PAYMENTS FOR THIS INVOICE
     const invoicePayments = useMemo(() => {
         if (!payment?.salesInvoiceId) return [];
 
-        return allPayments
-            .filter((item) =>
-                String(item.salesInvoiceId) ===
-                    String(payment.salesInvoiceId) &&
-                item.paymentStatus === "COMPLETED"
-            )
-            .sort((a, b) => {
-                const difference =
-                    getPaymentTime(a) - getPaymentTime(b);
+        const list = allPayments.filter((item) =>
+            String(item.salesInvoiceId) ===
+                String(payment.salesInvoiceId) &&
+            item.paymentStatus === "COMPLETED"
+        );
 
-                if (difference !== 0) return difference;
+        // Include current payment if it was not returned
+        // by the all-payments API.
+        const currentExists = list.some(
+            (item) => String(item.id) === String(payment.id)
+        );
 
-                return Number(a.id) - Number(b.id);
-            });
+        if (
+            !currentExists &&
+            payment.paymentStatus === "COMPLETED"
+        ) {
+            list.push(payment);
+        }
+
+        return list.sort((a, b) => {
+            const difference =
+                getPaymentTime(a) - getPaymentTime(b);
+
+            if (difference !== 0) return difference;
+
+            return Number(a.id) - Number(b.id);
+        });
     }, [allPayments, payment]);
+
+    // PAYMENT HISTORY UP TO THE CURRENT PAYMENT
+    const receiptPaymentHistory = useMemo(() => {
+        if (!payment) return [];
+
+        const currentIndex = invoicePayments.findIndex(
+            (item) => String(item.id) === String(payment.id)
+        );
+
+        if (currentIndex >= 0) {
+            return invoicePayments.slice(0, currentIndex + 1);
+        }
+
+        return [];
+    }, [invoicePayments, payment]);
 
     // PREVIOUS COMPLETED PAYMENT
     const lastPayment = useMemo(() => {
         if (!payment) return null;
 
         const currentIndex = invoicePayments.findIndex(
-            (item) =>
-                String(item.id) === String(payment.id)
+            (item) => String(item.id) === String(payment.id)
         );
 
         if (currentIndex <= 0) return null;
 
         return invoicePayments[currentIndex - 1];
     }, [invoicePayments, payment]);
+
+    // TOTAL PAID UP TO THIS RECEIPT
+    const receiptTotalPaid = useMemo(() => {
+        return receiptPaymentHistory.reduce(
+            (total, item) =>
+                total + Number(item.amount || 0),
+            0
+        );
+    }, [receiptPaymentHistory]);
 
     // INVOICE TOTALS
     const totalPurchased = Number(
@@ -207,6 +244,12 @@ function CustomerPaymentDetails() {
 
     const remainingAmount = Number(
         invoice?.balanceDue ?? 0
+    );
+
+    // REMAINING AMOUNT AS OF THIS PAYMENT
+    const receiptRemainingAmount = Math.max(
+        adjustedGrandTotal - receiptTotalPaid,
+        0
     );
 
     // CUSTOMER INFORMATION
@@ -482,9 +525,10 @@ function CustomerPaymentDetails() {
             {/* PRINTABLE 80MM RECEIPT */}
             <div className={styles.receiptPrint}>
 
+                {/* BUSINESS HEADER */}
                 <div className={styles.receiptHeader}>
                     <h2>
-                        {invoice?.businessName || "VLX"}
+                        {invoice?.businessName || "VYLUX ELECTRICALS"}
                     </h2>
 
                     <h3>PAYMENT RECEIPT</h3>
@@ -492,6 +536,9 @@ function CustomerPaymentDetails() {
                 </div>
 
                 <div className={styles.receiptDivider} />
+
+                {/* PAYMENT DETAILS */}
+                <h4>Payment Details</h4>
 
                 <div className={styles.receiptRow}>
                     <span>Payment ID</span>
@@ -521,7 +568,7 @@ function CustomerPaymentDetails() {
                 </div>
 
                 <div className={styles.receiptRow}>
-                    <span>Reference</span>
+                    <span>Transaction Reference</span>
                     <strong>
                         {payment.transactionReference || "-"}
                     </strong>
@@ -536,10 +583,32 @@ function CustomerPaymentDetails() {
 
                 <div className={styles.receiptDivider} />
 
-                <h4>Payment Summary</h4>
+                {/* CURRENT PAYMENT */}
+                <h4>Current Payment</h4>
 
                 <div className={styles.receiptRow}>
-                    <span>This Payment</span>
+                    <span>Previous Payment</span>
+                    <strong>
+                        {lastPayment
+                            ? formatCurrency(lastPayment.amount)
+                            : "First Payment"}
+                    </strong>
+                </div>
+
+                <div className={styles.receiptRow}>
+                    <span>Previous Payment Date</span>
+                    <strong>
+                        {lastPayment
+                            ? formatDateTime(
+                                lastPayment.createdAt ||
+                                lastPayment.paymentDate
+                            )
+                            : "-"}
+                    </strong>
+                </div>
+
+                <div className={styles.receiptRow}>
+                    <span>Current Payment Amount</span>
                     <strong>
                         {formatCurrency(payment.amount)}
                     </strong>
@@ -547,47 +616,123 @@ function CustomerPaymentDetails() {
 
                 <div className={styles.receiptDivider} />
 
+                {/* COMPLETE PAYMENT HISTORY */}
+                <h4>Payment History</h4>
+
+                <div className={styles.receiptPaymentHistory}>
+
+                    <div className={styles.receiptHistoryHeader}>
+                        <span>Date</span>
+                        <span>Payment</span>
+                        <span>Amount</span>
+                    </div>
+
+                    {receiptPaymentHistory.map((item, index) => (
+                        <div
+                            className={styles.receiptHistoryRow}
+                            key={item.id}
+                        >
+                            <span>
+                                {formatDate(
+                                    item.paymentDate || item.createdAt
+                                )}
+                            </span>
+
+                            <span>
+                                {String(item.id) === String(payment.id)
+                                    ? "Current"
+                                    : `Payment ${index + 1}`}
+                            </span>
+
+                            <strong>
+                                {formatCurrency(item.amount)}
+                            </strong>
+                        </div>
+                    ))}
+
+                    {receiptPaymentHistory.length === 0 && (
+                        <div className={styles.receiptHistoryRow}>
+                            <span>-</span>
+                            <span>No payments</span>
+                            <strong>₹0.00</strong>
+                        </div>
+                    )}
+
+                </div>
+
+                <div className={styles.receiptDivider} />
+
+                {/* INVOICE SUMMARY */}
+                <h4>Invoice Summary</h4>
+
                 <div className={styles.receiptRow}>
-                    <span>Original Invoice Total</span>
+                    <span>Original Invoice Amount</span>
                     <strong>
                         {formatCurrency(totalPurchased)}
                     </strong>
                 </div>
 
                 <div className={styles.receiptRow}>
-                    <span>Total Returned</span>
+                    <span>Total Returned Amount</span>
                     <strong>
                         {formatCurrency(totalReturned)}
                     </strong>
                 </div>
 
                 <div className={styles.receiptRow}>
-                    <span>Adjusted Invoice Total</span>
+                    <strong>Adjusted Invoice Total</strong>
                     <strong>
                         {formatCurrency(adjustedGrandTotal)}
                     </strong>
                 </div>
 
+                <div className={styles.receiptDivider} />
+
+                {/* PAYMENT SUMMARY */}
+                <h4>Payment Summary</h4>
+
                 <div className={styles.receiptRow}>
-                    <span>Total Paid</span>
+                    <span>Last Payment Amount</span>
                     <strong>
-                        {formatCurrency(totalPaid)}
+                        {lastPayment
+                            ? formatCurrency(lastPayment.amount)
+                            : "-"}
+                    </strong>
+                </div>
+
+                <div className={styles.receiptRow}>
+                    <span>Current Payment Amount</span>
+                    <strong>
+                        {formatCurrency(payment.amount)}
+                    </strong>
+                </div>
+
+                <div className={styles.receiptRow}>
+                    <strong>Total Paid Till Date</strong>
+                    <strong>
+                        {formatCurrency(receiptTotalPaid)}
                     </strong>
                 </div>
 
                 <div className={styles.receiptDivider} />
 
+                {/* REMAINING AMOUNT */}
                 <div className={styles.receiptRemaining}>
                     <span>Remaining Amount</span>
                     <strong>
-                        {formatCurrency(remainingAmount)}
+                        {formatCurrency(receiptRemainingAmount)}
                     </strong>
                 </div>
 
                 <div className={styles.receiptDivider} />
 
+                {/* FOOTER */}
                 <p className={styles.receiptFooter}>
                     Thank you for your payment!
+                </p>
+
+                <p className={styles.receiptFooter}>
+                    Visit Again!
                 </p>
 
             </div>

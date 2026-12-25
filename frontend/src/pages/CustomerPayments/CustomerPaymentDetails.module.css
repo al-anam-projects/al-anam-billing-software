@@ -33,11 +33,16 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .backButton {
     background: #e2e8f0;
     color: #334155;
+}
+
+.backButton:hover {
+    background: #cbd5e1;
 }
 
 .card {
@@ -166,6 +171,11 @@
     background: #1d4ed8;
 }
 
+.invoiceButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .state {
     padding: 50px 20px;
     text-align: center;
@@ -176,7 +186,9 @@
     margin-bottom: 18px;
 }
 
-/* INVOICE PAYMENT SUMMARY */
+/* =========================================
+   INVOICE PAYMENT SUMMARY
+========================================= */
 
 .summarySection {
     margin-top: 10px;
@@ -221,13 +233,17 @@
     overflow-wrap: anywhere;
 }
 
-/* RECEIPT - HIDDEN ON NORMAL PAGE */
+/* =========================================
+   RECEIPT - HIDDEN ON NORMAL PAGE
+========================================= */
 
 .receiptPrint {
     display: none;
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 650px) {
     .page {
@@ -236,6 +252,10 @@
 
     .header {
         align-items: flex-start;
+    }
+
+    .header h2 {
+        font-size: 20px;
     }
 
     .card {
@@ -264,7 +284,9 @@
     }
 }
 
-/* 80MM PAYMENT RECEIPT PRINT */
+/* =========================================
+   80MM PAYMENT RECEIPT PRINT
+========================================= */
 
 @media print {
 
@@ -301,11 +323,13 @@
         padding: 0;
         background: #ffffff !important;
         color: #000000 !important;
-        font-family: Arial, sans-serif;
+        font-family: Arial, Helvetica, sans-serif;
         font-size: 11px;
         line-height: 1.4;
         box-sizing: border-box;
     }
+
+    /* BUSINESS HEADER */
 
     .receiptHeader {
         text-align: center;
@@ -313,13 +337,16 @@
     }
 
     .receiptHeader h2 {
-        font-size: 23px;
+        font-size: 21px;
+        font-weight: 800;
         margin: 0 0 5px;
         color: #000000;
+        overflow-wrap: anywhere;
     }
 
     .receiptHeader h3 {
         font-size: 14px;
+        font-weight: 700;
         margin: 0;
         color: #000000;
     }
@@ -329,17 +356,24 @@
         font-size: 10px;
     }
 
+    /* DIVIDER */
+
     .receiptDivider {
         border-top: 1px dashed #000000;
         margin: 9px 0;
         width: 100%;
     }
 
+    /* SECTION HEADINGS */
+
     .receiptPrint h4 {
-        margin: 8px 0;
+        margin: 10px 0 8px;
         font-size: 12px;
+        font-weight: 700;
         color: #000000;
     }
+
+    /* RECEIPT ROW */
 
     .receiptRow {
         display: flex;
@@ -349,11 +383,13 @@
         margin: 7px 0;
         line-height: 1.4;
         width: 100%;
+        font-size: 10.5px;
     }
 
     .receiptRow span {
         flex: 1;
         min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .receiptRow strong {
@@ -361,7 +397,58 @@
         max-width: 55%;
         overflow-wrap: anywhere;
         word-break: break-word;
+        font-weight: 700;
     }
+
+    /* PAYMENT HISTORY TABLE */
+
+    .receiptPaymentHistory {
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .receiptHistoryHeader,
+    .receiptHistoryRow {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 4px;
+        align-items: start;
+        width: 100%;
+        padding: 6px 0;
+        border-bottom: 1px dashed #999999;
+        font-size: 9.5px;
+        box-sizing: border-box;
+    }
+
+    .receiptHistoryHeader {
+        font-weight: 700;
+        border-bottom: 1px solid #000000;
+    }
+
+    .receiptHistoryHeader span:first-child,
+    .receiptHistoryRow span:first-child {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .receiptHistoryHeader span:nth-child(2),
+    .receiptHistoryRow span:nth-child(2) {
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .receiptHistoryHeader span:last-child {
+        text-align: right;
+    }
+
+    .receiptHistoryRow strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 9.5px;
+    }
+
+    /* REMAINING AMOUNT */
 
     .receiptRemaining {
         display: flex;
@@ -369,8 +456,9 @@
         align-items: center;
         gap: 5px;
         font-size: 12px;
-        font-weight: bold;
-        margin: 10px 0;
+        font-weight: 700;
+        margin: 12px 0;
+        width: 100%;
     }
 
     .receiptRemaining span {
@@ -384,9 +472,11 @@
         max-width: 55%;
     }
 
+    /* RECEIPT FOOTER */
+
     .receiptFooter {
         text-align: center;
-        font-weight: bold;
+        font-weight: 700;
         margin-top: 14px;
         margin-bottom: 0;
         font-size: 11px;
@@ -397,6 +487,8 @@
         overflow-wrap: anywhere;
         word-break: break-word;
     }
+
+    /* PRINT SETTINGS */
 
     * {
         -webkit-print-color-adjust: exact !important;
