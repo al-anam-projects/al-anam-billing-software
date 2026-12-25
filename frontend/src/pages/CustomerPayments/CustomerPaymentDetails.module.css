@@ -1,4 +1,8 @@
 
+/* =========================================
+   MAIN PAGE
+========================================= */
+
 .page {
     padding: 26px;
     min-height: 100%;
@@ -45,6 +49,10 @@
     background: #cbd5e1;
 }
 
+/* =========================================
+   PAYMENT DETAILS CARD
+========================================= */
+
 .card {
     max-width: 1000px;
     padding: 26px;
@@ -72,6 +80,10 @@
     font-size: 20px;
 }
 
+/* =========================================
+   PAYMENT STATUS
+========================================= */
+
 .status {
     padding: 7px 13px;
     border-radius: 20px;
@@ -89,6 +101,10 @@
     color: #b91c1c;
 }
 
+/* =========================================
+   PAYMENT AMOUNT
+========================================= */
+
 .amountSection {
     padding: 25px 0;
     border-bottom: 1px solid #e2e8f0;
@@ -104,6 +120,10 @@
     color: #0f766e;
     font-size: 30px;
 }
+
+/* =========================================
+   PAYMENT INFORMATION
+========================================= */
 
 .detailsGrid {
     display: grid;
@@ -137,53 +157,6 @@
 
 .detailFull {
     grid-column: 1 / -1;
-}
-
-.timestamps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    padding: 22px 0;
-    border-top: 1px solid #e2e8f0;
-}
-
-.timestamps div {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 20px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.invoiceButton {
-    background: #2563eb;
-    color: #ffffff;
-}
-
-.invoiceButton:hover {
-    background: #1d4ed8;
-}
-
-.invoiceButton:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.state {
-    padding: 50px 20px;
-    text-align: center;
-    color: #475569;
-}
-
-.state p {
-    margin-bottom: 18px;
 }
 
 /* =========================================
@@ -231,6 +204,65 @@
     font-size: 18px;
     color: #0f172a;
     overflow-wrap: anywhere;
+}
+
+/* =========================================
+   TIMESTAMPS
+========================================= */
+
+.timestamps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 22px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.timestamps div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.invoiceButton {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.invoiceButton:hover {
+    background: #1d4ed8;
+}
+
+.invoiceButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   LOADING / ERROR STATE
+========================================= */
+
+.state {
+    padding: 50px 20px;
+    text-align: center;
+    color: #475569;
+}
+
+.state p {
+    margin-bottom: 18px;
 }
 
 /* =========================================
@@ -285,7 +317,7 @@
 }
 
 /* =========================================
-   80MM PAYMENT RECEIPT PRINT
+   80MM THERMAL RECEIPT PRINT
 ========================================= */
 
 @media print {
@@ -295,8 +327,8 @@
         margin: 4mm;
     }
 
-    html,
-    body {
+    :global(html),
+    :global(body) {
         width: 100%;
         min-height: 0 !important;
         margin: 0 !important;
@@ -304,7 +336,7 @@
         background: #ffffff !important;
     }
 
-    body * {
+    :global(body) * {
         visibility: hidden !important;
     }
 
@@ -484,8 +516,20 @@
 
     .receiptNotes {
         margin-top: 10px;
+        text-align: center;
+        font-size: 9px;
         overflow-wrap: anywhere;
         word-break: break-word;
+    }
+
+    /* AVOID SPLITTING RECEIPT SECTIONS */
+
+    .receiptHeader,
+    .receiptPaymentHistory,
+    .receiptRemaining,
+    .receiptFooter {
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 
     /* PRINT SETTINGS */
