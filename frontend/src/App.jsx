@@ -45,6 +45,11 @@ import SalesInvoice from "./pages/sales/salesInvoice/SalesInvoice";
 import SalesInvoiceForm from "./pages/sales/salesform/SalesInvoiceForm";
 import SalesInvoiceDetails from "./pages/sales/salesInvoiceDetails/SalesInvoiceDetails";
 
+// Quotations
+import Quotation from "./pages/quotation/quotations/quotations";
+import CreateQuotation from "./pages/quotation/quotationform/quotationfrom";
+import QuotationDetails from "./pages/quotation/quotationdetails/quotationdetails";
+
 // Customer Payments
 import CustomerPayments from "./pages/CustomerPayments/CustomerPayments";
 import CustomerPaymentDetails from "./pages/CustomerPayments/CustomePaymentDetails";
@@ -62,6 +67,11 @@ import PurchaseReports from "./pages/report/purchasereport/purchaseReport";
 
 // Payment Reports
 import PaymentReports from "./pages/report/paymentreport/paymentReport";
+
+// Expenses
+import Expenses from "./pages/expense/expense";
+import AddExpense from "./pages/expense/expenseAdd";
+import ExpenseDetails from "./pages/expense/expenseDetails";
 
 
 function App() {
@@ -199,6 +209,29 @@ function App() {
                         />
 
 
+                        {/* QUOTATIONS */}
+
+                        <Route
+                            path="/quotations"
+                            element={<Quotation />}
+                        />
+
+                        <Route
+                            path="/quotations/create"
+                            element={<CreateQuotation />}
+                        />
+
+                        <Route
+                            path="/quotations/edit/:quotationId"
+                            element={<CreateQuotation />}
+                        />
+
+                        <Route
+                            path="/quotations/:quotationId"
+                            element={<QuotationDetails />}
+                        />
+
+
                         {/* CUSTOMER PAYMENTS */}
 
                         <Route
@@ -237,6 +270,29 @@ function App() {
                         <Route
                             path="/sales-returns/:returnId"
                             element={<SalesReturnDetails />}
+                        />
+
+
+                        {/* EXPENSES */}
+
+                        <Route
+                            path="/expenses"
+                            element={<Expenses />}
+                        />
+
+                        <Route
+                            path="/expenses/add"
+                            element={<AddExpense />}
+                        />
+
+                        <Route
+                            path="/expenses/edit/:id"
+                            element={<AddExpense />}
+                        />
+
+                        <Route
+                            path="/expenses/:id"
+                            element={<ExpenseDetails />}
                         />
 
 

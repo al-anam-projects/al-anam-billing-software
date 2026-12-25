@@ -1,0 +1,375 @@
+
+.page {
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    color: #172033;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: #8a94a6;
+    font-size: 12px;
+}
+
+.breadcrumb button {
+    padding: 0;
+    color: #2563eb;
+    background: transparent;
+    border: none;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.header h1 {
+    margin: 0;
+    color: #172033;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.header p {
+    margin: 7px 0 0;
+    color: #7b8495;
+    font-size: 13px;
+}
+
+.backButton {
+    min-height: 39px;
+    padding: 0 14px;
+    color: #344054;
+    background: #ffffff;
+    border: 1px solid #dce1e9;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.backButton:hover {
+    background: #f8fafc;
+}
+
+/* ERROR */
+
+.errorBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    color: #b42318;
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.errorBanner button {
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: none;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+/* FORM */
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.formSection {
+    padding: 23px;
+    background: #ffffff;
+    border: 1px solid #e7eaf0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.035);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 23px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.sectionIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    color: #b45309;
+    background: #fff7ed;
+    border-radius: 10px;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.blueIcon {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.greenIcon {
+    color: #059669;
+    background: #ecfdf5;
+}
+
+.sectionHeader h2 {
+    margin: 0;
+    color: #263247;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.sectionHeader p {
+    margin: 5px 0 0;
+    color: #8a94a6;
+    font-size: 12px;
+}
+
+/* GRID */
+
+.formGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 22px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.field label {
+    color: #475467;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.field label span {
+    color: #dc2626;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 0 12px;
+    color: #263247;
+    background: #ffffff;
+    border: 1px solid #dce1e9;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input,
+.field select {
+    height: 43px;
+}
+
+.field textarea {
+    min-height: 105px;
+    padding: 12px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+    color: #a0a8b6;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.field .invalid {
+    border-color: #dc2626;
+}
+
+.fieldError {
+    color: #dc2626;
+    font-size: 11px;
+}
+
+/* ACTIONS */
+
+.formActions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 11px;
+    padding: 17px 20px;
+    background: #ffffff;
+    border: 1px solid #e7eaf0;
+    border-radius: 10px;
+}
+
+.formActions button {
+    min-height: 41px;
+    padding: 0 19px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.formActions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cancelButton {
+    color: #475467;
+    background: #ffffff;
+    border: 1px solid #dce1e9;
+}
+
+.cancelButton:hover {
+    background: #f8fafc;
+}
+
+.resetButton {
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+}
+
+.resetButton:hover {
+    background: #dbeafe;
+}
+
+.submitButton {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.submitButton:hover {
+    background: #1d4ed8;
+}
+
+/* LOADING */
+
+.loadingPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    gap: 13px;
+}
+
+.loadingPage p {
+    color: #7b8495;
+    font-size: 13px;
+}
+
+.loader {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e5eaf2;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .page {
+        padding: 17px;
+    }
+
+    .header {
+        flex-direction: column;
+    }
+
+    .formSection {
+        padding: 18px;
+    }
+
+    .formGrid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .backButton {
+        width: 100%;
+    }
+
+    .formSection {
+        padding: 15px;
+    }
+
+    .sectionHeader {
+        margin-bottom: 18px;
+    }
+
+    .formActions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 13px;
+    }
+
+    .formActions button {
+        width: 100%;
+        padding: 0 8px;
+    }
+
+    .submitButton {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}

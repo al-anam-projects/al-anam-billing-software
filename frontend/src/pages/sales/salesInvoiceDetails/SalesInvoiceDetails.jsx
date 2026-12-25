@@ -198,11 +198,17 @@ function SalesInvoiceDetails() {
     // PRINT NORMAL FULL INVOICE
     // ==================================================
 
-    const handlePrintInvoice = () => {
-        setInvoicePdfMode("FULL");
+    const handlePrintInvoice = async () => {
+    setInvoicePdfMode("FULL");
 
-        window.print();
-    };
+    await new Promise((resolve) =>
+        requestAnimationFrame(() =>
+            requestAnimationFrame(resolve)
+        )
+    );
+
+    window.print();
+};
 
     // ==================================================
     // DOWNLOAD SINGLE-PAGE A4 PDF

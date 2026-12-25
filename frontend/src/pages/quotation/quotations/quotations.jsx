@@ -1,8 +1,8 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import styles from "./Quotation.module.css";
+import styles from "./quotation.module.css";
 import { getAllQuotations } from "../../../services/quotationService";
 
 const formatCurrency = (value) =>
@@ -26,25 +26,6 @@ const formatDate = (value) => {
     });
 };
 
-const getStatusClass = (status) => {
-    switch (status) {
-        case "ACCEPTED":
-            return styles.accepted;
-        case "SENT":
-            return styles.sent;
-        case "REJECTED":
-            return styles.rejected;
-        case "EXPIRED":
-            return styles.expired;
-        case "CONVERTED":
-            return styles.converted;
-        case "DRAFT":
-            return styles.draft;
-        default:
-            return styles.neutral;
-    }
-};
-
 function Quotation() {
     const navigate = useNavigate();
 
@@ -53,11 +34,11 @@ function Quotation() {
     const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("ALL");
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
 
-    const loadQuotations = async () => {
+    // LOAD QUOTATIONS
+    const loadQuotations = useCallback(async () => {
         try {
             setLoading(true);
             setError("");
@@ -76,23 +57,28 @@ function Quotation() {
 
             setError(
                 err.response?.data?.message ||
+                err.response?.data?.error ||
                 "Unable to load quotations. Please try again."
             );
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadQuotations();
-    }, []);
+    }, [loadQuotations]);
 
+    // SEARCH AND DATE FILTER
     const filteredQuotations = useMemo(() => {
-        return quotations.filter((quotation) => {
-            const searchValue = search.toLowerCase().trim();
+        const searchValue = search.toLowerCase().trim();
 
+        return quotations.filter((quotation) => {
             const matchesSearch =
                 !searchValue ||
+                String(quotation.id || "")
+                    .toLowerCase()
+                    .includes(searchValue) ||
                 String(quotation.quotationNumber || "")
                     .toLowerCase()
                     .includes(searchValue) ||
@@ -103,64 +89,50 @@ function Quotation() {
                     .toLowerCase()
                     .includes(searchValue);
 
-            const matchesStatus =
-                statusFilter === "ALL" ||
-                quotation.quotationStatus === statusFilter;
-
             const quotationDate = quotation.quotationDate
                 ? String(quotation.quotationDate).slice(0, 10)
                 : "";
 
             const matchesFromDate =
-                !fromDate || (quotationDate && quotationDate >= fromDate);
+                !fromDate ||
+                (quotationDate && quotationDate >= fromDate);
 
             const matchesToDate =
-                !toDate || (quotationDate && quotationDate <= toDate);
+                !toDate ||
+                (quotationDate && quotationDate <= toDate);
 
             return (
                 matchesSearch &&
-                matchesStatus &&
                 matchesFromDate &&
                 matchesToDate
             );
         });
-    }, [quotations, search, statusFilter, fromDate, toDate]);
+    }, [quotations, search, fromDate, toDate]);
 
+    // SUMMARY
     const summary = useMemo(() => {
         return quotations.reduce(
             (total, quotation) => {
                 total.count += 1;
                 total.value += Number(quotation.grandTotal || 0);
 
-                if (quotation.quotationStatus === "ACCEPTED") {
-                    total.accepted += 1;
-                }
-
-                if (
-                    quotation.quotationStatus === "DRAFT" ||
-                    quotation.quotationStatus === "SENT"
-                ) {
-                    total.pending += 1;
-                }
-
                 return total;
             },
             {
                 count: 0,
                 value: 0,
-                accepted: 0,
-                pending: 0,
             }
         );
     }, [quotations]);
 
+    // CLEAR FILTERS
     const clearFilters = () => {
         setSearch("");
-        setStatusFilter("ALL");
         setFromDate("");
         setToDate("");
     };
 
+    // NAVIGATION
     const openQuotation = (quotation) => {
         navigate(`/quotations/${quotation.id}`);
     };
@@ -173,7 +145,6 @@ function Quotation() {
         <div className={styles.page}>
 
             {/* PAGE HEADER */}
-
             <div className={styles.pageHeader}>
                 <div>
                     <div className={styles.breadcrumb}>
@@ -183,7 +154,7 @@ function Quotation() {
                     <h1>Quotations</h1>
 
                     <p>
-                        Create, manage and track customer quotations.
+                        Create, manage and view customer quotations.
                     </p>
                 </div>
 
@@ -210,74 +181,52 @@ function Quotation() {
             </div>
 
             {/* SUMMARY CARDS */}
-
             <div className={styles.summaryGrid}>
 
                 <div className={styles.summaryCard}>
                     <div className={styles.summaryTop}>
                         <span>Total Quotations</span>
+
                         <div className={`${styles.summaryIcon} ${styles.blueIcon}`}>
                             ▤
                         </div>
                     </div>
 
                     <h2>{summary.count}</h2>
+
                     <small>All recorded quotations</small>
                 </div>
 
                 <div className={styles.summaryCard}>
                     <div className={styles.summaryTop}>
                         <span>Total Quotation Value</span>
+
                         <div className={`${styles.summaryIcon} ${styles.purpleIcon}`}>
                             ₹
                         </div>
                     </div>
 
                     <h2>{formatCurrency(summary.value)}</h2>
-                    <small>Total estimated value</small>
-                </div>
 
-                <div className={styles.summaryCard}>
-                    <div className={styles.summaryTop}>
-                        <span>Accepted</span>
-                        <div className={`${styles.summaryIcon} ${styles.greenIcon}`}>
-                            ✓
-                        </div>
-                    </div>
-
-                    <h2>{summary.accepted}</h2>
-                    <small>Accepted quotations</small>
-                </div>
-
-                <div className={styles.summaryCard}>
-                    <div className={styles.summaryTop}>
-                        <span>Pending</span>
-                        <div className={`${styles.summaryIcon} ${styles.orangeIcon}`}>
-                            ◷
-                        </div>
-                    </div>
-
-                    <h2>{summary.pending}</h2>
-                    <small>Draft and sent quotations</small>
+                    <small>Total estimated quotation value</small>
                 </div>
 
             </div>
 
             {/* QUOTATION TABLE */}
-
             <div className={styles.tableCard}>
 
                 <div className={styles.tableHeader}>
                     <div>
                         <h2>All Quotations</h2>
+
                         <p>
                             {filteredQuotations.length} quotation(s) found
                         </p>
                     </div>
                 </div>
 
-                {/* FILTERS */}
-
+                {/* SEARCH AND DATE FILTERS */}
                 <div className={styles.filterSection}>
 
                     <div className={styles.searchBox}>
@@ -285,24 +234,11 @@ function Quotation() {
 
                         <input
                             type="text"
-                            placeholder="Search quotation, customer or phone..."
+                            placeholder="Search by ID, quotation number, customer name or phone..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
-
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                        <option value="ALL">All Status</option>
-                        <option value="DRAFT">Draft</option>
-                        <option value="SENT">Sent</option>
-                        <option value="ACCEPTED">Accepted</option>
-                        <option value="REJECTED">Rejected</option>
-                        <option value="EXPIRED">Expired</option>
-                        <option value="CONVERTED">Converted</option>
-                    </select>
 
                     <input
                         type="date"
@@ -329,7 +265,6 @@ function Quotation() {
                 </div>
 
                 {/* TABLE */}
-
                 <div className={styles.tableWrapper}>
                     <table className={styles.quotationTable}>
 
@@ -349,14 +284,20 @@ function Quotation() {
 
                             {loading ? (
                                 <tr>
-                                    <td colSpan="7" className={styles.messageCell}>
+                                    <td
+                                        colSpan="7"
+                                        className={styles.messageCell}
+                                    >
                                         <div className={styles.loader}></div>
                                         Loading quotations...
                                     </td>
                                 </tr>
                             ) : error ? (
                                 <tr>
-                                    <td colSpan="7" className={styles.messageCell}>
+                                    <td
+                                        colSpan="7"
+                                        className={styles.messageCell}
+                                    >
                                         <div className={styles.errorMessage}>
                                             {error}
                                         </div>
@@ -372,11 +313,18 @@ function Quotation() {
                                 </tr>
                             ) : filteredQuotations.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" className={styles.messageCell}>
-                                        <div className={styles.emptyIcon}>▤</div>
+                                    <td
+                                        colSpan="7"
+                                        className={styles.messageCell}
+                                    >
+                                        <div className={styles.emptyIcon}>
+                                            ▤
+                                        </div>
+
                                         <strong>No quotations found</strong>
+
                                         <span>
-                                            Create a quotation or change your filters.
+                                            Create a quotation or change your search and date filters.
                                         </span>
                                     </td>
                                 </tr>
@@ -388,6 +336,10 @@ function Quotation() {
                                             <div className={styles.quotationNumber}>
                                                 {quotation.quotationNumber || "-"}
                                             </div>
+
+                                            <small className={styles.mutedText}>
+                                                ID: {quotation.id}
+                                            </small>
 
                                             <small className={styles.mutedText}>
                                                 {quotation.priceType || "-"}
@@ -418,10 +370,9 @@ function Quotation() {
 
                                         <td>
                                             <span
-                                                className={`${styles.statusBadge} ${getStatusClass(quotation.quotationStatus)}`}
+                                                className={`${styles.statusBadge} ${styles.draft}`}
                                             >
-                                                {(quotation.quotationStatus || "UNKNOWN")
-                                                    .replaceAll("_", " ")}
+                                                DRAFT
                                             </span>
                                         </td>
 
@@ -444,12 +395,12 @@ function Quotation() {
                     </table>
                 </div>
 
-                {/* FOOTER */}
-
+                {/* TABLE FOOTER */}
                 {!loading && !error && filteredQuotations.length > 0 && (
                     <div className={styles.tableFooter}>
                         <span>
-                            Showing {filteredQuotations.length} of {quotations.length} quotations
+                            Showing {filteredQuotations.length} of{" "}
+                            {quotations.length} quotations
                         </span>
 
                         <button
