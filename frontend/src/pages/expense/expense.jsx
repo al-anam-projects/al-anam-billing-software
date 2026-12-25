@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 
@@ -7,7 +7,6 @@ import {
     getAllExpenses,
     getExpenseSummary,
     deleteExpense,
-    createExpense,
 } from "../../services/expenseService";
 
 import styles from "./expense.module.css";
@@ -67,7 +66,10 @@ const formatDate = (value) => {
 
 const getMonthRange = (monthValue) => {
     if (!monthValue) {
-        return { fromDate: "", toDate: "" };
+        return {
+            fromDate: "",
+            toDate: "",
+        };
     }
 
     const [year, month] = monthValue.split("-").map(Number);
@@ -80,85 +82,8 @@ const getMonthRange = (monthValue) => {
     };
 };
 
-const normalizeHeader = (value) =>
-    String(value || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
-
-const getExcelValue = (row, aliases) => {
-    const normalizedRow = {};
-
-    Object.entries(row).forEach(([key, value]) => {
-        normalizedRow[normalizeHeader(key)] = value;
-    });
-
-    for (const alias of aliases) {
-        const key = normalizeHeader(alias);
-
-        if (
-            normalizedRow[key] !== undefined &&
-            normalizedRow[key] !== null &&
-            normalizedRow[key] !== ""
-        ) {
-            return normalizedRow[key];
-        }
-    }
-
-    return "";
-};
-
-const convertExcelDate = (value) => {
-    if (!value) return "";
-
-    // Excel date serial number
-    if (typeof value === "number") {
-        const date = XLSX.SSF.parse_date_code(value);
-
-        if (!date) return "";
-
-        return [
-            date.y,
-            String(date.m).padStart(2, "0"),
-            String(date.d).padStart(2, "0"),
-        ].join("-");
-    }
-
-    // Excel date object
-    if (value instanceof Date && !Number.isNaN(value.getTime())) {
-        const year = value.getFullYear();
-        const month = String(value.getMonth() + 1).padStart(2, "0");
-        const day = String(value.getDate()).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    }
-
-    // YYYY-MM-DD
-    const text = String(value).trim();
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-        return text;
-    }
-
-    // DD-MM-YYYY or DD/MM/YYYY
-    const match = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-
-    if (match) {
-        return `${match[3]}-${String(match[2]).padStart(2, "0")}-${String(
-            match[1]
-        ).padStart(2, "0")}`;
-    }
-
-    return "";
-};
-
-const getExpenseDateValue = (expense) => {
-    return String(expense.expenseDate || "").slice(0, 10);
-};
-
 function Expenses() {
     const navigate = useNavigate();
-    const fileInputRef = useRef(null);
 
     const [expenses, setExpenses] = useState([]);
 
@@ -178,10 +103,8 @@ function Expenses() {
 
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-    const [importing, setImporting] = useState(false);
 
     const [error, setError] = useState("");
-    const [importMessage, setImportMessage] = useState("");
 
     // =========================================
     // LOAD EXPENSES
@@ -281,17 +204,21 @@ function Expenses() {
     };
 
     // =========================================
-    // CLIENT-SIDE PAYMENT METHOD FILTER
+    // PAYMENT METHOD FILTER
     // =========================================
 
     const filteredExpenses = useMemo(() => {
-        if (!paymentMethod) return expenses;
+        let result = [...expenses];
 
-        return expenses.filter(
-            (expense) =>
-                String(expense.paymentMethod || "").toLowerCase() ===
-                paymentMethod.toLowerCase()
-        );
+        if (paymentMethod) {
+            result = result.filter(
+                (expense) =>
+                    String(expense.paymentMethod || "").toLowerCase() ===
+                    paymentMethod.toLowerCase()
+            );
+        }
+
+        return result;
     }, [expenses, paymentMethod]);
 
     // =========================================
@@ -382,249 +309,89 @@ function Expenses() {
         toDate;
 
     // =========================================
-    // EXCEL IMPORT
+    // EXPORT EXPENSES TO EXCEL
     // =========================================
 
-    const handleExcelImport = async (event) => {
-        const file = event.target.files?.[0];
-
-        if (!file) return;
-
-        setError("");
-        setImportMessage("");
-
-        const extension = file.name.split(".").pop().toLowerCase();
-
-        if (!["xlsx", "xls"].includes(extension)) {
-            setError("Please select a valid Excel file (.xlsx or .xls).");
-            event.target.value = "";
+    const handleExcelExport = () => {
+        if (filteredExpenses.length === 0) {
+            setError("No expense records available to export.");
             return;
         }
 
         try {
-            setImporting(true);
+            setError("");
 
-            const arrayBuffer = await file.arrayBuffer();
+            const exportData = filteredExpenses.map(
+                (expense, index) => ({
+                    "Sl.No": index + 1,
 
-            const workbook = XLSX.read(arrayBuffer, {
-                type: "array",
-                cellDates: true,
-            });
+                    "Expense Name":
+                        expense.expenseName || "",
 
-            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    "Category":
+                        expense.category || "",
 
-            if (!firstSheet) {
-                throw new Error("The Excel file does not contain a worksheet.");
-            }
+                    "Description":
+                        expense.description || "",
 
-            const rows = XLSX.utils.sheet_to_json(firstSheet, {
-                defval: "",
-            });
+                    "Expense Date":
+                        expense.expenseDate || "",
 
-            if (rows.length === 0) {
-                throw new Error("The Excel file has no expense records.");
-            }
+                    "Expense Time":
+                        expense.expenseTime || "",
 
-            const validExpenses = [];
-            const invalidRows = [];
+                    "Payment Method":
+                        expense.paymentMethod || "",
 
-            rows.forEach((row, index) => {
-                const expenseName = String(
-                    getExcelValue(row, [
-                        "Expense Name",
-                        "Expense",
-                        "Name",
-                    ]) || ""
-                ).trim();
+                    "Reference Number":
+                        expense.referenceNumber || "",
 
-                const expenseCategory = String(
-                    getExcelValue(row, [
-                        "Category",
-                        "Expense Category",
-                    ]) || ""
-                ).trim();
+                    "Amount":
+                        Number(expense.amount || 0),
 
-                const amountValue = getExcelValue(row, [
-                    "Amount",
-                    "Expense Amount",
-                ]);
+                    "Notes":
+                        expense.notes || "",
+                })
+            );
 
-                const amount = Number(
-                    String(amountValue).replace(/,/g, "")
-                );
+            const worksheet =
+                XLSX.utils.json_to_sheet(exportData);
 
-                const expenseDate = convertExcelDate(
-                    getExcelValue(row, [
-                        "Expense Date",
-                        "Date",
-                    ])
-                );
+            worksheet["!cols"] = [
+                { wch: 8 },
+                { wch: 25 },
+                { wch: 20 },
+                { wch: 35 },
+                { wch: 15 },
+                { wch: 15 },
+                { wch: 18 },
+                { wch: 22 },
+                { wch: 15 },
+                { wch: 30 },
+            ];
 
-                const rawPaymentMethod = String(
-                    getExcelValue(row, [
-                        "Payment Method",
-                        "Payment",
-                        "Method",
-                    ]) || ""
-                ).trim();
+            const workbook = XLSX.utils.book_new();
 
-                const matchedPaymentMethod = paymentMethods.find(
-                    (item) =>
-                        item.toLowerCase() ===
-                        rawPaymentMethod.toLowerCase()
-                );
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                "Expenses"
+            );
 
-                const matchedCategory = categories.find(
-                    (item) =>
-                        item.toLowerCase() ===
-                        expenseCategory.toLowerCase()
-                );
+            const fileName =
+                `VYLUX_Expenses_${fromDate || "All"}_to_${toDate || "All"}.xlsx`;
 
-                const problems = [];
-
-                if (!expenseName) {
-                    problems.push("Expense name missing");
-                }
-
-                if (!matchedCategory) {
-                    problems.push("Invalid category");
-                }
-
-                if (!Number.isFinite(amount) || amount <= 0) {
-                    problems.push("Invalid amount");
-                }
-
-                if (!expenseDate) {
-                    problems.push("Invalid expense date");
-                }
-
-                if (!matchedPaymentMethod) {
-                    problems.push("Invalid payment method");
-                }
-
-                if (problems.length > 0) {
-                    invalidRows.push({
-                        row: index + 2,
-                        problems: problems.join(", "),
-                    });
-
-                    return;
-                }
-
-                const expenseTime = String(
-                    getExcelValue(row, [
-                        "Expense Time",
-                        "Time",
-                    ]) || ""
-                ).trim();
-
-                validExpenses.push({
-                    expenseName,
-                    category: matchedCategory,
-
-                    description: String(
-                        getExcelValue(row, [
-                            "Description",
-                        ]) || ""
-                    ).trim(),
-
-                    amount,
-                    expenseDate,
-
-                    expenseTime: /^\d{2}:\d{2}/.test(expenseTime)
-                        ? `${expenseTime.slice(0, 5)}:00`
-                        : null,
-
-                    paymentMethod: matchedPaymentMethod,
-
-                    referenceNumber: String(
-                        getExcelValue(row, [
-                            "Reference Number",
-                            "Reference",
-                            "Transaction Reference",
-                        ]) || ""
-                    ).trim(),
-
-                    notes: String(
-                        getExcelValue(row, [
-                            "Notes",
-                            "Remarks",
-                        ]) || ""
-                    ).trim(),
-                });
-            });
-
-            if (validExpenses.length === 0) {
-                const errorMessage =
-                    invalidRows
-                        .slice(0, 5)
-                        .map(
-                            (item) =>
-                                `Row ${item.row}: ${item.problems}`
-                        )
-                        .join("\n");
-
-                throw new Error(
-                    `No valid expenses found.\n${errorMessage}`
-                );
-            }
-
-            let successful = 0;
-            const failedRows = [];
-
-            // Save each expense through the backend API
-            for (let index = 0; index < validExpenses.length; index++) {
-                try {
-                    await createExpense(validExpenses[index]);
-                    successful++;
-                } catch (err) {
-                    console.error(
-                        `Failed to import expense row ${index + 2}:`,
-                        err
-                    );
-
-                    failedRows.push(index + 2);
-                }
-            }
-
-            await loadExpenses();
-
-            let message =
-                `${successful} expense record(s) imported successfully.`;
-
-            if (invalidRows.length > 0) {
-                message +=
-                    ` ${invalidRows.length} invalid row(s) skipped.`;
-            }
-
-            if (failedRows.length > 0) {
-                message +=
-                    ` ${failedRows.length} row(s) failed to save.`;
-            }
-
-            setImportMessage(message);
-
-            if (invalidRows.length > 0 || failedRows.length > 0) {
-                console.warn("Invalid Excel rows:", invalidRows);
-                console.warn("Failed import rows:", failedRows);
-            }
+            XLSX.writeFile(workbook, fileName);
 
         } catch (err) {
-            console.error("Excel import failed:", err);
+            console.error("Excel export failed:", err);
 
-            setError(
-                err.message ||
-                err.response?.data?.message ||
-                "Unable to import Excel file."
-            );
-        } finally {
-            setImporting(false);
-            event.target.value = "";
+            setError("Unable to export expenses to Excel.");
         }
     };
 
     // =========================================
-    // DATE-WISE PRINT
+    // PRINT EXPENSES
     // =========================================
 
     const handlePrintExpenses = () => {
@@ -641,7 +408,9 @@ function Expenses() {
         }
 
         if (filteredExpenses.length === 0) {
-            setError("No expenses available to print for the selected filters.");
+            setError(
+                "No expenses available to print for the selected filters."
+            );
             return;
         }
 
@@ -650,7 +419,7 @@ function Expenses() {
     };
 
     // =========================================
-    // PRINT SUMMARY
+    // PRINT TOTAL
     // =========================================
 
     const printTotal = filteredExpenses.reduce(
@@ -658,6 +427,10 @@ function Expenses() {
             total + Number(expense.amount || 0),
         0
     );
+
+    // =========================================
+    // UI
+    // =========================================
 
     return (
         <div className={styles.page}>
@@ -709,7 +482,7 @@ function Expenses() {
                 }
 
                 .expense-print-only th {
-                    background: #eee !important;
+                    background: #eee;
                 }
 
                 .expense-print-only .print-number {
@@ -730,6 +503,7 @@ function Expenses() {
             `}</style>
 
             {/* PAGE HEADER */}
+
             <div className={styles.header}>
                 <div>
                     <div className={styles.breadcrumb}>
@@ -756,19 +530,10 @@ function Expenses() {
                     <button
                         type="button"
                         className={styles.secondaryButton}
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={importing}
+                        onClick={handleExcelExport}
                     >
-                        {importing ? "Importing..." : "↑ Import Excel"}
+                        ↓ Export Excel
                     </button>
-
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".xlsx,.xls"
-                        hidden
-                        onChange={handleExcelImport}
-                    />
 
                     <button
                         type="button"
@@ -788,25 +553,11 @@ function Expenses() {
                 </div>
             </div>
 
-            {/* IMPORT RESULT */}
-            {importMessage && (
-                <div className={styles.importMessage}>
-                    <span>{importMessage}</span>
-
-                    <button
-                        onClick={() => setImportMessage("")}
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
-
             {/* ERROR */}
+
             {error && (
                 <div className={styles.errorBanner}>
-                    <span style={{ whiteSpace: "pre-line" }}>
-                        {error}
-                    </span>
+                    <span>{error}</span>
 
                     <button onClick={() => setError("")}>
                         ×
@@ -814,25 +565,8 @@ function Expenses() {
                 </div>
             )}
 
-            {/* EXCEL FORMAT INFORMATION */}
-            <section className={styles.filterSection}>
-                <div className={styles.filterHeading}>
-                    <div>
-                        <h2>Excel Import Format</h2>
-                        <p>
-                            Your Excel file should contain these column headings.
-                        </p>
-                    </div>
-                </div>
-
-                <p style={{ fontSize: "13px", color: "#64748b" }}>
-                    Expense Name, Category, Amount, Expense Date,
-                    Expense Time, Payment Method, Description,
-                    Reference Number, Notes.
-                </p>
-            </section>
-
             {/* SUMMARY CARDS */}
+
             <section className={styles.summaryGrid}>
 
                 <div className={styles.summaryCard}>
@@ -882,8 +616,10 @@ function Expenses() {
             </section>
 
             {/* CATEGORY SUMMARY */}
+
             {categoryEntries.length > 0 && (
                 <section className={styles.categorySection}>
+
                     <div className={styles.sectionHeading}>
                         <div>
                             <h2>Category-wise Expenses</h2>
@@ -905,16 +641,20 @@ function Expenses() {
                             </div>
                         ))}
                     </div>
+
                 </section>
             )}
 
             {/* FILTERS */}
+
             <section className={styles.filterSection}>
 
                 <div className={styles.filterHeading}>
                     <div>
                         <h2>Expense Records</h2>
-                        <p>Filter by month, category, payment method or date.</p>
+                        <p>
+                            Filter by month, category, payment method or date.
+                        </p>
                     </div>
 
                     {hasFilters && (
@@ -1018,6 +758,7 @@ function Expenses() {
             </section>
 
             {/* EXPENSE TABLE */}
+
             <section className={styles.tableSection}>
 
                 <div className={styles.tableHeader}>
@@ -1052,7 +793,9 @@ function Expenses() {
                     </div>
                 ) : (
                     <div className={styles.tableWrapper}>
+
                         <table className={styles.expenseTable}>
+
                             <thead>
                                 <tr>
                                     <th>Expense</th>
@@ -1068,6 +811,7 @@ function Expenses() {
                             <tbody>
                                 {filteredExpenses.map((expense) => (
                                     <tr key={expense.id}>
+
                                         <td>
                                             <div className={styles.expenseName}>
                                                 <strong>
@@ -1110,6 +854,7 @@ function Expenses() {
 
                                         <td>
                                             <div className={styles.actions}>
+
                                                 <button
                                                     title="View"
                                                     onClick={() =>
@@ -1137,31 +882,37 @@ function Expenses() {
                                                 >
                                                     Delete
                                                 </button>
+
                                             </div>
                                         </td>
+
                                     </tr>
                                 ))}
                             </tbody>
+
                         </table>
+
                     </div>
                 )}
+
             </section>
 
-            {/* =====================================
-                PRINT-ONLY EXPENSE REPORT
-            ===================================== */}
+            {/* PRINT REPORT */}
 
             <div className="expense-print-only">
 
                 <div className="print-heading">
                     <h1>VYLUX ELECTRICALS</h1>
+
                     <h2>EXPENSE REPORT</h2>
 
                     <p>
                         Period: {formatDate(fromDate)} - {formatDate(toDate)}
                     </p>
 
-                    {category && <p>Category: {category}</p>}
+                    {category && (
+                        <p>Category: {category}</p>
+                    )}
 
                     {paymentMethod && (
                         <p>Payment Method: {paymentMethod}</p>
@@ -1185,15 +936,25 @@ function Expenses() {
                         {filteredExpenses.map((expense, index) => (
                             <tr key={expense.id}>
                                 <td>{index + 1}</td>
+
                                 <td>{expense.expenseName}</td>
+
                                 <td>{expense.category}</td>
-                                <td>{formatDate(expense.expenseDate)}</td>
+
+                                <td>
+                                    {formatDate(expense.expenseDate)}
+                                </td>
+
                                 <td>{expense.paymentMethod}</td>
+
                                 <td>{expense.referenceNumber || "-"}</td>
+
                                 <td className="print-number">
                                     {Number(expense.amount || 0).toLocaleString(
                                         "en-IN",
-                                        { maximumFractionDigits: 2 }
+                                        {
+                                            maximumFractionDigits: 2,
+                                        }
                                     )}
                                 </td>
                             </tr>
